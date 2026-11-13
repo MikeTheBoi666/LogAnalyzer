@@ -1,0 +1,27 @@
+# Credenziali locali
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# File raccolti (potrebbero contenere dati sensibili)
+*.pcap
+*.pcapng
+*.log
+logs/
+datasets/
