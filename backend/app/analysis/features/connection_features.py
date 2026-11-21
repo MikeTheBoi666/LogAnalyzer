@@ -146,7 +146,9 @@ def extract_connection_features(
 
             windows[window_start_seconds] = {
                 "connection_count": 0,
-
+                # Conta quanti eventi della finestra contengono
+                # effettivamente una porta di destinazione.
+                "dst_port_observed_count": 0,
                 # Utilizziamo set perché conservano
                 # soltanto elementi differenti.
                 "_dst_ips": set(),
@@ -179,39 +181,61 @@ def extract_connection_features(
         # registrata da Zeek.
         current["connection_count"] += 1
 
+       
         # ------------------------------------------------
-        # UNIQUE DESTINATION IPs
+        # DESTINATION IPs AND PORTS
         # ------------------------------------------------
 
-        # Aggiungiamo l'IP al set solo se presente.
-        #
-        # Se lo stesso IP compare più volte,
-        # il set lo conserva una sola volta.
-        # Recuperiamo IP e porta di destinazione.
+        # Recuperiamo l'indirizzo IP e la porta
+        # di destinazione dell'evento corrente.
         dst_ip = event.get("dst_ip")
         dst_port = event.get("dst_port")
 
+
+        # 1. UNIQUE DESTINATION IPs
+        #
+        # Se l'indirizzo IP è disponibile, lo aggiungiamo
+        # all'insieme degli indirizzi della finestra.
+        #
+        # Utilizziamo un set perché elimina automaticamente
+        # i duplicati: lo stesso IP viene contato una sola volta.
+        if dst_ip is not None:
+            current["_dst_ips"].add(dst_ip)
+
+
+        # 2. UNIQUE DESTINATION PORTS
+        #
+        # Se la porta è disponibile, aggiorniamo il conteggio
+        # dei record con porta osservata e l'insieme delle porte.
         if dst_port is not None:
 
-            # Continuiamo a contare tutte le porte
-            # differenti della finestra, come prima.
+            # Conta quante connessioni contengono
+            # effettivamente una porta di destinazione.
+            current["dst_port_observed_count"] += 1
+
+            # Aggiunge la porta all'insieme generale
+            # delle porte differenti della finestra.
             current["_dst_ports"].add(dst_port)
 
+
+            # 3. PORTS GROUPED BY DESTINATION IP
+            #
+            # Associa le porte all'indirizzo IP specifico.
+            # Serve al Behavioral Detection Engine per
+            # individuare possibili port scanning.
             if dst_ip is not None:
 
-                # setdefault restituisce il set associato
-                # all'IP. Se non esiste, ne crea uno vuoto.
-                #
-                # In questo modo raccogliamo le porte
-                # separatamente per ciascun destinatario.
+                # Se l'IP non è ancora presente nel dizionario,
+                # setdefault() crea un insieme vuoto.
                 ports = current["_ports_by_dst_ip"].setdefault(
                     dst_ip,
                     set()
                 )
 
-                # Un set elimina automaticamente
-                # le porte duplicate.
+                # Aggiunge la porta all'insieme
+                # relativo a questo indirizzo IP.
                 ports.add(dst_port)
+
 
         # ------------------------------------------------
         # UNIQUE DESTINATION PORTS
@@ -350,6 +374,8 @@ def extract_connection_features(
         # Non includiamo i set e gli accumulatori
         # temporanei utilizzati durante i calcoli.
         features = {
+            "dst_port_observed_count":
+                current["dst_port_observed_count"],
             "max_unique_ports_single_dst_ip": max_ports,
             "max_ports_dst_ip": target_ip,
             "window_start": start.isoformat(),
