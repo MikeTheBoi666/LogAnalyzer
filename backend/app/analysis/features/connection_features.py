@@ -151,6 +151,15 @@ def extract_connection_features(
                 # soltanto elementi differenti.
                 "_dst_ips": set(),
                 "_dst_ports": set(),
+                # Per ogni IP di destinazione conserveremo
+                # l'insieme delle porte differenti contattate.
+                #
+                # Esempio:
+                # {
+                #    "192.168.1.1": {21, 22, 80},
+                #    "8.8.8.8": {53}
+                # }
+                "_ports_by_dst_ip": {},
 
                 "total_bytes_sent": 0,
                 "bytes_sent_observed_count": 0,
@@ -178,10 +187,31 @@ def extract_connection_features(
         #
         # Se lo stesso IP compare più volte,
         # il set lo conserva una sola volta.
-        if event.get("dst_ip") is not None:
-            current["_dst_ips"].add(
-                event["dst_ip"]
-            )
+        # Recuperiamo IP e porta di destinazione.
+        dst_ip = event.get("dst_ip")
+        dst_port = event.get("dst_port")
+
+        if dst_port is not None:
+
+            # Continuiamo a contare tutte le porte
+            # differenti della finestra, come prima.
+            current["_dst_ports"].add(dst_port)
+
+            if dst_ip is not None:
+
+                # setdefault restituisce il set associato
+                # all'IP. Se non esiste, ne crea uno vuoto.
+                #
+                # In questo modo raccogliamo le porte
+                # separatamente per ciascun destinatario.
+                ports = current["_ports_by_dst_ip"].setdefault(
+                    dst_ip,
+                    set()
+                )
+
+                # Un set elimina automaticamente
+                # le porte duplicate.
+                ports.add(dst_port)
 
         # ------------------------------------------------
         # UNIQUE DESTINATION PORTS
@@ -295,11 +325,33 @@ def extract_connection_features(
             if current["bytes_received_observed_count"] > 0
             else None
         )
+        # Dizionario IP -> insieme delle porte contattate.
+        ports_by_ip = current["_ports_by_dst_ip"]
 
+        if ports_by_ip:
+
+            # Troviamo l'IP con il maggior numero di
+            # porte differenti.
+            #
+            # In caso di parità, utilizziamo l'IP stesso
+            # per ottenere un risultato deterministico.
+            target_ip = max(
+                ports_by_ip,
+                key=lambda ip: (len(ports_by_ip[ip]), ip)
+            )
+
+            max_ports = len(ports_by_ip[target_ip])
+
+        else:
+            # Nessuna porta disponibile in questa finestra.
+            target_ip = None
+            max_ports = 0
         # Costruiamo il dizionario finale.
         # Non includiamo i set e gli accumulatori
         # temporanei utilizzati durante i calcoli.
         features = {
+            "max_unique_ports_single_dst_ip": max_ports,
+            "max_ports_dst_ip": target_ip,
             "window_start": start.isoformat(),
             "window_end": end.isoformat(),
 
