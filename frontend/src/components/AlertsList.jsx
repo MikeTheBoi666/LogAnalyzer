@@ -7,7 +7,13 @@ export default function AlertsList({ alerts }) {
 
       {alerts.map((avviso) => (
         <div key={avviso.id} className="alert-box">
-          <strong>{avviso.tipo}</strong> · Finestra {avviso.finestra} · IP: <code>{avviso.ip}</code>
+          <strong>{avviso.tipo}</strong>
+          {avviso.detection_method && <> · Motore: <em>{avviso.detection_method}</em></>}
+          {' '}· Finestra: {avviso.finestra}
+          {' '}· IP: <code>{avviso.ip}</code>
+          {typeof avviso.anomaly_score === 'number' && (
+            <> · Anomaly score: <strong>{avviso.anomaly_score}</strong></>
+          )}
           <p>{avviso.motivo}</p>
         </div>
       ))}

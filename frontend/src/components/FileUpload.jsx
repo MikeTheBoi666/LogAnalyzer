@@ -20,21 +20,39 @@ export default function FileUpload({ onFileSelected }) {
       return
     }
 
-    // Legge il contenuto del file per verificare che non sia testo casuale
     const contenuto = await file.text()
+    const righeNonVuote = contenuto
+      .split('\n')
+      .map((r) => r.trim())
+      .filter(Boolean)
+
+    if (righeNonVuote.length === 0) {
+      setError('Il file selezionato non contiene righe valide.')
+      return
+    }
 
     if (nome.endsWith('.json')) {
       try {
         JSON.parse(contenuto)
       } catch {
-        setError('Il file .json non contiene un JSON valido.')
-        return
+        // Supporta anche il formato JSON Lines (una riga JSON per ogni connessione Zeek)
+        const tutteRigheJson = righeNonVuote.every((riga) => {
+          try {
+            const parsed = JSON.parse(riga)
+            return typeof parsed === 'object' && parsed !== null
+          } catch {
+            return false
+          }
+        })
+        if (!tutteRigheJson) {
+          setError('Il file .json non contiene un JSON o JSON Lines valido.')
+          return
+        }
       }
     }
 
     if (nome.endsWith('.log')) {
-      const primaRiga = contenuto.trim().split('\n')[0] || ''
-      // I log Zeek hanno intestazioni #fields, colonne separate da TAB (\t) oppure righe JSON ({...})
+      const primaRiga = righeNonVuote[0] || ''
       const sembraLogValido =
         contenuto.includes('#fields') ||
         contenuto.includes('\t') ||

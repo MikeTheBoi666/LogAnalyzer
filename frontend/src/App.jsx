@@ -1,55 +1,86 @@
 import { useEffect, useState } from 'react'
-import { MOCK_LOGS, MOCK_ALERTS, MOCK_HISTORY_LOGS } from './mockData'
 import FileUpload from './components/FileUpload'
 import AlertsList from './components/AlertsList'
 import LogsTable from './components/LogsTable'
 
 export default function App() {
-  // =========================================================================
-  // 1. STATI DEL COMPONENTE (la "memoria" della pagina)
-  // =========================================================================
   const [status, setStatus] = useState('verifica in corso')
   const [activeTab, setActiveTab] = useState('analisi') // 'analisi' oppure 'storico'
 
   // Dati della sessione corrente (file appena caricato)
   const [fileName, setFileName] = useState('')
+  const [isAnalyzing, setIsAnalyzing] = useState(false)
+  const [analysisError, setAnalysisError] = useState('')
+  const [analysisSummary, setAnalysisSummary] = useState(null)
   const [logs, setLogs] = useState([])
   const [alerts, setAlerts] = useState([])
-  const [selectedIds, setSelectedIds] = useState([]) // ID delle righe spuntate
+  const [selectedIds, setSelectedIds] = useState([])
   const [saveMessage, setSaveMessage] = useState('')
 
-  // Dati salvati nello storico (simulazione del database PostgreSQL)
-  const [savedLogs, setSavedLogs] = useState(MOCK_HISTORY_LOGS)
+  // Dati salvati su PostgreSQL
+  const [savedLogs, setSavedLogs] = useState([])
   const [savedAlerts, setSavedAlerts] = useState([])
 
-  // =========================================================================
-  // 2. CONTROLLO INIZIALE (eseguito una sola volta all'apertura della pagina)
-  // =========================================================================
+  // Controllo stato servizi e caricamento storico salvato all'avvio
   useEffect(() => {
     fetch('/api/health')
       .then((response) => {
         if (!response.ok) throw new Error('API/database non pronti')
         return response.json()
       })
-      .then((data) => setStatus(`API attiva · database ${data.database}`))
-      .catch(() => setStatus('API o database non disponibili: modalità mock attiva'))
+      .then((data) => {
+        setStatus(`API attiva · database ${data.database}`)
+        return fetch('/api/logs')
+      })
+      .then((res) => (res && res.ok ? res.json() : null))
+      .then((history) => {
+        if (history) {
+          setSavedLogs(history.logs || [])
+          setSavedAlerts(history.alerts || [])
+        }
+      })
+      .catch(() => setStatus('API o database non disponibili: avvia Docker Compose'))
   }, [])
 
-  // =========================================================================
-  // 3. FUNZIONI DI GESTIONE (cosa succede quando l'utente interagisce)
-  // =========================================================================
-
-  // Scatta quando FileUpload valida con successo un file .log o .json
-  function handleFileSelected(file) {
+  // Invia il file reale al backend FastAPI per parsing e rilevamento ibrido
+  async function handleFileSelected(file) {
     setFileName(file.name)
-    // TODO integrazione backend: sostituire i MOCK con la chiamata POST /api/logs/upload
-    setLogs(MOCK_LOGS)
-    setAlerts(MOCK_ALERTS)
-    setSelectedIds(MOCK_LOGS.map((riga) => riga.id)) // Seleziona tutte le righe di default
+    setIsAnalyzing(true)
+    setAnalysisError('')
+    setAnalysisSummary(null)
     setSaveMessage('')
+
+    const formData = new FormData()
+    formData.append('file', file)
+
+    try {
+      const response = await fetch('/api/analyze', {
+        method: 'POST',
+        body: formData,
+      })
+
+      const data = await response.json()
+      if (!response.ok) {
+        throw new Error(data.detail || 'Errore durante l’analisi del file')
+      }
+
+      const nuoviLog = data.logs || []
+      const nuoviAvvisi = data.alerts || []
+
+      setLogs(nuoviLog)
+      setAlerts(nuoviAvvisi)
+      setAnalysisSummary(data.summary || null)
+      setSelectedIds(nuoviLog.map((riga) => riga.id))
+    } catch (err) {
+      setLogs([])
+      setAlerts([])
+      setSelectedIds([])
+      setAnalysisError(err.message || 'Errore di comunicazione con il backend')
+    } finally {
+      setIsAnalyzing(false)
+    }
   }
 
-  // Aggiunge o rimuove l'ID di una riga quando l'utente clicca sulla checkbox
   function toggleSelezione(id) {
     if (selectedIds.includes(id)) {
       setSelectedIds(selectedIds.filter((item) => item !== id))
@@ -58,48 +89,52 @@ export default function App() {
     }
   }
 
-  // Copia nello storico solo i record spuntati che non sono già stati salvati
-  function salvaSelezionati() {
+  // Salva su PostgreSQL esclusivamente i log spuntati dall'utente
+  async function salvaSelezionati() {
     const logScelti = logs.filter((riga) => selectedIds.includes(riga.id))
     if (logScelti.length === 0) return
 
-    // TODO integrazione backend: sostituire con chiamata POST per salvare su PostgreSQL
-    const nuoviLog = logScelti.filter(
-      (scelto) => !savedLogs.some((salvato) => salvato.id === scelto.id)
-    )
+    setSaveMessage('Salvataggio in corso...')
 
-    if (nuoviLog.length === 0) {
-      setSaveMessage('I record selezionati sono già presenti nello storico.')
-      return
+    try {
+      const response = await fetch('/api/logs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          logs: logScelti,
+          alerts: alerts,
+        }),
+      })
+
+      const data = await response.json()
+      if (!response.ok) {
+        throw new Error(data.detail || 'Errore durante il salvataggio nel database')
+      }
+
+      setSavedLogs(data.logs || [])
+      setSavedAlerts(data.alerts || [])
+
+      if (data.inserted_logs === 0) {
+        setSaveMessage('I record selezionati sono già presenti nel database.')
+      } else {
+        setSaveMessage(`Salvati ${data.inserted_logs} nuovi record su PostgreSQL.`)
+      }
+    } catch (err) {
+      setSaveMessage(`Errore: ${err.message}`)
     }
-
-    setSavedLogs([...savedLogs, ...nuoviLog])
-
-    const nuoviAvvisi = alerts.filter(
-      (avviso) => !savedAlerts.some((salvato) => salvato.id === avviso.id)
-    )
-    setSavedAlerts([...savedAlerts, ...nuoviAvvisi])
-
-    setSaveMessage(`Salvati ${nuoviLog.length} nuovi record nello storico.`)
   }
 
-  // =========================================================================
-  // 4. INTERFACCIA GRAFICA (JSX)
-  // =========================================================================
   return (
     <main>
-      {/* Intestazione */}
-      <small>Group 39 · Ambiente di sviluppo</small>
+      <small>Group 39 · Ambiente integrato</small>
       <h1>Log Analyzer</h1>
       <p>Webapp per l'analisi dei log di rete di un singolo dispositivo</p>
 
-      {/* Stato connessione API / Database */}
       <section>
         <h2>Stato dei servizi</h2>
         <p>{status}</p>
       </section>
 
-      {/* Barra di navigazione tra le modalità */}
       <nav className="tabs">
         <button
           type="button"
@@ -122,21 +157,27 @@ export default function App() {
         </button>
       </nav>
 
-      {/* VISTA 1: Caricamento file, avvisi e tabella con selezione */}
       {activeTab === 'analisi' && (
         <>
           <FileUpload onFileSelected={handleFileSelected} />
 
           {fileName && (
-            <>
-              <p>
-                File selezionato: <strong>{fileName}</strong>
-              </p>
+            <p>
+              File selezionato: <strong>{fileName}</strong>
+              {isAnalyzing && ' · Analisi in corso...'}
+            </p>
+          )}
 
-              <div className="info-box">
-                <strong>Sorgenti rilevate:</strong> Connessioni (disponibili) · DNS e HTTP (non presenti — l'assenza di sorgenti opzionali non è un errore)
-              </div>
-            </>
+          {analysisError && <p className="error-msg">{analysisError}</p>}
+
+          {analysisSummary && (
+            <div className="info-box">
+              <strong>Sorgenti rilevate:</strong> Connessioni (disponibili) · DNS e HTTP (non presenti — l'assenza di sorgenti opzionali non è un errore)
+              <br />
+              <strong>Riepilogo elaborazione:</strong> {analysisSummary.valid_events} eventi validi ·{' '}
+              {analysisSummary.discarded_rows} righe scartate ·{' '}
+              {analysisSummary.time_windows} finestre da 60s · Isolation Forest: {analysisSummary.ml_status}
+            </div>
           )}
 
           <AlertsList alerts={alerts} />
@@ -163,16 +204,15 @@ export default function App() {
         </>
       )}
 
-      {/* VISTA 2: Consultazione log e avvisi salvati */}
       {activeTab === 'storico' && (
         <>
           <AlertsList alerts={savedAlerts} />
-          <LogsTable logs={savedLogs} title="Record salvati nel database (Mock)" />
+          <LogsTable logs={savedLogs} title="Record salvati nel database PostgreSQL" />
         </>
       )}
 
       <p className="footnote">
-        Struttura iniziale: rilevamento comportamentale e Isolation Forest saranno integrati successivamente.
+        Motore ibrido attivo: regole comportamentali e Isolation Forest su finestre temporali da 60 secondi.
       </p>
     </main>
   )
