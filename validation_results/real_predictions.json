@@ -1,0 +1,499 @@
+{
+  "status": "completed",
+  "summary": {
+    "valid_events": 1025,
+    "invalid_rows": 0,
+    "network_windows": 8,
+    "host_windows": 33,
+    "host_outbound_windows": 18,
+    "ml_alerts": 11,
+    "behavioral_alerts": 3,
+    "hybrid_events": 11,
+    "correlated_alert_references": 14
+  },
+  "ml_statistics": {
+    "host-outbound": {
+      "input_windows": 18,
+      "analyzed_windows": 18,
+      "skipped_windows": 0,
+      "alerts": 5
+    },
+    "network": {
+      "input_windows": 8,
+      "analyzed_windows": 8,
+      "skipped_windows": 0,
+      "alerts": 6
+    }
+  },
+  "alerts": [
+    {
+      "type": "hybrid_event",
+      "analysis_scope": "host",
+      "host_ip": "192.168.1.2",
+      "traffic_direction": "outbound",
+      "window_start": "2026-11-29T15:34:00+00:00",
+      "window_end": "2026-11-29T15:35:00+00:00",
+      "priority": "medium",
+      "detected_by_both": true,
+      "detection_methods": [
+        "behavioral_rule",
+        "isolation_forest"
+      ],
+      "rule_ids": [
+        "BR-002"
+      ],
+      "alert_count": 2,
+      "max_anomaly_score": 0.17529528097419045,
+      "evidence": [
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.1.2",
+          "traffic_direction": "outbound",
+          "type": "statistical_anomaly",
+          "detection_method": "isolation_forest",
+          "model_version": "iforest-connections-v1",
+          "window_start": "2026-11-29T15:34:00+00:00",
+          "window_end": "2026-11-29T15:35:00+00:00",
+          "anomaly_score": 0.17529528097419045,
+          "decision_score": -0.17529528097419045,
+          "features_used": {
+            "connection_count": 119,
+            "unique_dst_ips": 75,
+            "unique_dst_ports": 25,
+            "max_unique_ports_single_dst_ip": 2
+          },
+          "reason": "Unusual connection pattern compared with the training windows; further investigation required."
+        },
+        {
+          "rule_id": "BR-002",
+          "type": "high_connection_volume",
+          "detection_method": "behavioral_rule",
+          "severity": "low",
+          "window_start": "2026-11-29T15:34:00+00:00",
+          "window_end": "2026-11-29T15:35:00+00:00",
+          "target_ip": null,
+          "observed_value": 119,
+          "threshold": 100,
+          "reason": "119 connection records occurred within one time window. This exceeds the configured fixed threshold; it does not establish malicious activity.",
+          "analysis_scope": "host",
+          "host_ip": "192.168.1.2",
+          "traffic_direction": "outbound"
+        }
+      ]
+    },
+    {
+      "type": "hybrid_event",
+      "analysis_scope": "network",
+      "host_ip": null,
+      "traffic_direction": "both",
+      "window_start": "2026-11-29T15:34:00+00:00",
+      "window_end": "2026-11-29T15:35:00+00:00",
+      "priority": "low",
+      "detected_by_both": false,
+      "detection_methods": [
+        "isolation_forest"
+      ],
+      "rule_ids": [],
+      "alert_count": 1,
+      "max_anomaly_score": 0.1064245647382902,
+      "evidence": [
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "type": "statistical_anomaly",
+          "detection_method": "isolation_forest",
+          "model_version": "iforest-connections-v1",
+          "window_start": "2026-11-29T15:34:00+00:00",
+          "window_end": "2026-11-29T15:35:00+00:00",
+          "anomaly_score": 0.1064245647382902,
+          "decision_score": -0.1064245647382902,
+          "features_used": {
+            "connection_count": 135,
+            "unique_dst_ips": 78,
+            "unique_dst_ports": 28,
+            "max_unique_ports_single_dst_ip": 2
+          },
+          "reason": "Unusual connection pattern compared with the training windows; further investigation required."
+        }
+      ]
+    },
+    {
+      "type": "hybrid_event",
+      "analysis_scope": "host",
+      "host_ip": "192.168.1.2",
+      "traffic_direction": "outbound",
+      "window_start": "2026-11-29T15:35:00+00:00",
+      "window_end": "2026-11-29T15:36:00+00:00",
+      "priority": "medium",
+      "detected_by_both": true,
+      "detection_methods": [
+        "behavioral_rule",
+        "isolation_forest"
+      ],
+      "rule_ids": [
+        "BR-002"
+      ],
+      "alert_count": 2,
+      "max_anomaly_score": 0.09404630671949643,
+      "evidence": [
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.1.2",
+          "traffic_direction": "outbound",
+          "type": "statistical_anomaly",
+          "detection_method": "isolation_forest",
+          "model_version": "iforest-connections-v1",
+          "window_start": "2026-11-29T15:35:00+00:00",
+          "window_end": "2026-11-29T15:36:00+00:00",
+          "anomaly_score": 0.09404630671949643,
+          "decision_score": -0.09404630671949643,
+          "features_used": {
+            "connection_count": 246,
+            "unique_dst_ips": 27,
+            "unique_dst_ports": 4,
+            "max_unique_ports_single_dst_ip": 1
+          },
+          "reason": "Unusual connection pattern compared with the training windows; further investigation required."
+        },
+        {
+          "rule_id": "BR-002",
+          "type": "high_connection_volume",
+          "detection_method": "behavioral_rule",
+          "severity": "low",
+          "window_start": "2026-11-29T15:35:00+00:00",
+          "window_end": "2026-11-29T15:36:00+00:00",
+          "target_ip": null,
+          "observed_value": 246,
+          "threshold": 100,
+          "reason": "246 connection records occurred within one time window. This exceeds the configured fixed threshold; it does not establish malicious activity.",
+          "analysis_scope": "host",
+          "host_ip": "192.168.1.2",
+          "traffic_direction": "outbound"
+        }
+      ]
+    },
+    {
+      "type": "hybrid_event",
+      "analysis_scope": "network",
+      "host_ip": null,
+      "traffic_direction": "both",
+      "window_start": "2026-11-29T15:35:00+00:00",
+      "window_end": "2026-11-29T15:36:00+00:00",
+      "priority": "low",
+      "detected_by_both": false,
+      "detection_methods": [
+        "isolation_forest"
+      ],
+      "rule_ids": [],
+      "alert_count": 1,
+      "max_anomaly_score": 0.0516073142774528,
+      "evidence": [
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "type": "statistical_anomaly",
+          "detection_method": "isolation_forest",
+          "model_version": "iforest-connections-v1",
+          "window_start": "2026-11-29T15:35:00+00:00",
+          "window_end": "2026-11-29T15:36:00+00:00",
+          "anomaly_score": 0.0516073142774528,
+          "decision_score": -0.0516073142774528,
+          "features_used": {
+            "connection_count": 267,
+            "unique_dst_ips": 29,
+            "unique_dst_ports": 5,
+            "max_unique_ports_single_dst_ip": 1
+          },
+          "reason": "Unusual connection pattern compared with the training windows; further investigation required."
+        }
+      ]
+    },
+    {
+      "type": "hybrid_event",
+      "analysis_scope": "host",
+      "host_ip": "192.168.1.2",
+      "traffic_direction": "outbound",
+      "window_start": "2026-11-29T15:36:00+00:00",
+      "window_end": "2026-11-29T15:37:00+00:00",
+      "priority": "medium",
+      "detected_by_both": true,
+      "detection_methods": [
+        "behavioral_rule",
+        "isolation_forest"
+      ],
+      "rule_ids": [
+        "BR-002"
+      ],
+      "alert_count": 2,
+      "max_anomaly_score": 0.11327637189193629,
+      "evidence": [
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.1.2",
+          "traffic_direction": "outbound",
+          "type": "statistical_anomaly",
+          "detection_method": "isolation_forest",
+          "model_version": "iforest-connections-v1",
+          "window_start": "2026-11-29T15:36:00+00:00",
+          "window_end": "2026-11-29T15:37:00+00:00",
+          "anomaly_score": 0.11327637189193629,
+          "decision_score": -0.11327637189193629,
+          "features_used": {
+            "connection_count": 157,
+            "unique_dst_ips": 28,
+            "unique_dst_ports": 6,
+            "max_unique_ports_single_dst_ip": 1
+          },
+          "reason": "Unusual connection pattern compared with the training windows; further investigation required."
+        },
+        {
+          "rule_id": "BR-002",
+          "type": "high_connection_volume",
+          "detection_method": "behavioral_rule",
+          "severity": "low",
+          "window_start": "2026-11-29T15:36:00+00:00",
+          "window_end": "2026-11-29T15:37:00+00:00",
+          "target_ip": null,
+          "observed_value": 157,
+          "threshold": 100,
+          "reason": "157 connection records occurred within one time window. This exceeds the configured fixed threshold; it does not establish malicious activity.",
+          "analysis_scope": "host",
+          "host_ip": "192.168.1.2",
+          "traffic_direction": "outbound"
+        }
+      ]
+    },
+    {
+      "type": "hybrid_event",
+      "analysis_scope": "network",
+      "host_ip": null,
+      "traffic_direction": "both",
+      "window_start": "2026-11-29T15:36:00+00:00",
+      "window_end": "2026-11-29T15:37:00+00:00",
+      "priority": "low",
+      "detected_by_both": false,
+      "detection_methods": [
+        "isolation_forest"
+      ],
+      "rule_ids": [],
+      "alert_count": 1,
+      "max_anomaly_score": 0.03806077537597585,
+      "evidence": [
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "type": "statistical_anomaly",
+          "detection_method": "isolation_forest",
+          "model_version": "iforest-connections-v1",
+          "window_start": "2026-11-29T15:36:00+00:00",
+          "window_end": "2026-11-29T15:37:00+00:00",
+          "anomaly_score": 0.03806077537597585,
+          "decision_score": -0.03806077537597585,
+          "features_used": {
+            "connection_count": 177,
+            "unique_dst_ips": 29,
+            "unique_dst_ports": 7,
+            "max_unique_ports_single_dst_ip": 2
+          },
+          "reason": "Unusual connection pattern compared with the training windows; further investigation required."
+        }
+      ]
+    },
+    {
+      "type": "hybrid_event",
+      "analysis_scope": "host",
+      "host_ip": "192.168.1.2",
+      "traffic_direction": "outbound",
+      "window_start": "2026-11-29T15:37:00+00:00",
+      "window_end": "2026-11-29T15:38:00+00:00",
+      "priority": "low",
+      "detected_by_both": false,
+      "detection_methods": [
+        "isolation_forest"
+      ],
+      "rule_ids": [],
+      "alert_count": 1,
+      "max_anomaly_score": 0.10481187754181087,
+      "evidence": [
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.1.2",
+          "traffic_direction": "outbound",
+          "type": "statistical_anomaly",
+          "detection_method": "isolation_forest",
+          "model_version": "iforest-connections-v1",
+          "window_start": "2026-11-29T15:37:00+00:00",
+          "window_end": "2026-11-29T15:38:00+00:00",
+          "anomaly_score": 0.10481187754181087,
+          "decision_score": -0.10481187754181087,
+          "features_used": {
+            "connection_count": 94,
+            "unique_dst_ips": 32,
+            "unique_dst_ports": 5,
+            "max_unique_ports_single_dst_ip": 1
+          },
+          "reason": "Unusual connection pattern compared with the training windows; further investigation required."
+        }
+      ]
+    },
+    {
+      "type": "hybrid_event",
+      "analysis_scope": "network",
+      "host_ip": null,
+      "traffic_direction": "both",
+      "window_start": "2026-11-29T15:37:00+00:00",
+      "window_end": "2026-11-29T15:38:00+00:00",
+      "priority": "low",
+      "detected_by_both": false,
+      "detection_methods": [
+        "isolation_forest"
+      ],
+      "rule_ids": [],
+      "alert_count": 1,
+      "max_anomaly_score": 0.05422191598690751,
+      "evidence": [
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "type": "statistical_anomaly",
+          "detection_method": "isolation_forest",
+          "model_version": "iforest-connections-v1",
+          "window_start": "2026-11-29T15:37:00+00:00",
+          "window_end": "2026-11-29T15:38:00+00:00",
+          "anomaly_score": 0.05422191598690751,
+          "decision_score": -0.05422191598690751,
+          "features_used": {
+            "connection_count": 115,
+            "unique_dst_ips": 34,
+            "unique_dst_ports": 7,
+            "max_unique_ports_single_dst_ip": 2
+          },
+          "reason": "Unusual connection pattern compared with the training windows; further investigation required."
+        }
+      ]
+    },
+    {
+      "type": "hybrid_event",
+      "analysis_scope": "host",
+      "host_ip": "192.168.1.2",
+      "traffic_direction": "outbound",
+      "window_start": "2026-11-29T15:38:00+00:00",
+      "window_end": "2026-11-29T15:39:00+00:00",
+      "priority": "low",
+      "detected_by_both": false,
+      "detection_methods": [
+        "isolation_forest"
+      ],
+      "rule_ids": [],
+      "alert_count": 1,
+      "max_anomaly_score": 0.1304962654467785,
+      "evidence": [
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.1.2",
+          "traffic_direction": "outbound",
+          "type": "statistical_anomaly",
+          "detection_method": "isolation_forest",
+          "model_version": "iforest-connections-v1",
+          "window_start": "2026-11-29T15:38:00+00:00",
+          "window_end": "2026-11-29T15:39:00+00:00",
+          "anomaly_score": 0.1304962654467785,
+          "decision_score": -0.1304962654467785,
+          "features_used": {
+            "connection_count": 74,
+            "unique_dst_ips": 24,
+            "unique_dst_ports": 14,
+            "max_unique_ports_single_dst_ip": 3
+          },
+          "reason": "Unusual connection pattern compared with the training windows; further investigation required."
+        }
+      ]
+    },
+    {
+      "type": "hybrid_event",
+      "analysis_scope": "network",
+      "host_ip": null,
+      "traffic_direction": "both",
+      "window_start": "2026-11-29T15:38:00+00:00",
+      "window_end": "2026-11-29T15:39:00+00:00",
+      "priority": "low",
+      "detected_by_both": false,
+      "detection_methods": [
+        "isolation_forest"
+      ],
+      "rule_ids": [],
+      "alert_count": 1,
+      "max_anomaly_score": 0.07505063599372153,
+      "evidence": [
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "type": "statistical_anomaly",
+          "detection_method": "isolation_forest",
+          "model_version": "iforest-connections-v1",
+          "window_start": "2026-11-29T15:38:00+00:00",
+          "window_end": "2026-11-29T15:39:00+00:00",
+          "anomaly_score": 0.07505063599372153,
+          "decision_score": -0.07505063599372153,
+          "features_used": {
+            "connection_count": 103,
+            "unique_dst_ips": 25,
+            "unique_dst_ports": 16,
+            "max_unique_ports_single_dst_ip": 4
+          },
+          "reason": "Unusual connection pattern compared with the training windows; further investigation required."
+        }
+      ]
+    },
+    {
+      "type": "hybrid_event",
+      "analysis_scope": "network",
+      "host_ip": null,
+      "traffic_direction": "both",
+      "window_start": "2026-11-29T15:41:00+00:00",
+      "window_end": "2026-11-29T15:42:00+00:00",
+      "priority": "low",
+      "detected_by_both": false,
+      "detection_methods": [
+        "isolation_forest"
+      ],
+      "rule_ids": [],
+      "alert_count": 1,
+      "max_anomaly_score": 0.0006847766906644681,
+      "evidence": [
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "type": "statistical_anomaly",
+          "detection_method": "isolation_forest",
+          "model_version": "iforest-connections-v1",
+          "window_start": "2026-11-29T15:41:00+00:00",
+          "window_end": "2026-11-29T15:42:00+00:00",
+          "anomaly_score": 0.0006847766906644681,
+          "decision_score": -0.0006847766906644681,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          },
+          "reason": "Unusual connection pattern compared with the training windows; further investigation required."
+        }
+      ]
+    }
+  ],
+  "export_metadata": {
+    "input_filename": "home_validation_conn.log",
+    "subnets": [
+      "192.168.1.0/24"
+    ],
+    "exported_utc": "2026-11-29T17:34:15+00:00",
+    "includes_logs": false
+  }
+}
