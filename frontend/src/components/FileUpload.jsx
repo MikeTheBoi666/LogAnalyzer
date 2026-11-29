@@ -1,17 +1,22 @@
 import { useState } from 'react'
 
-export default function FileUpload({ onFileSelected }) {
+export default function FileUpload({ localSubnets, onSubnetsChange, onFileSelected }) {
   const [isDragging, setIsDragging] = useState(false)
   const [error, setError] = useState('')
 
   async function validaECarica(file) {
     if (!file) return
 
+    if (!localSubnets || !localSubnets.trim()) {
+      setError('Inserisci almeno una subnet locale in formato CIDR (es. 192.168.1.0/24).')
+      return
+    }
+
     const nome = file.name.toLowerCase()
     const formatoValido = nome.endsWith('.log') || nome.endsWith('.json')
 
     if (!formatoValido) {
-      setError('Formato non valido. Carica solo file .log o .json')
+      setError('Formato non valido. Carica solo file .log o .json in formato Zeek JSON Lines.')
       return
     }
 
@@ -20,48 +25,42 @@ export default function FileUpload({ onFileSelected }) {
       return
     }
 
-    const contenuto = await file.text()
-    const righeNonVuote = contenuto
+    // Legge solo i primi 64 KB per validare il formato senza saturare la memoria su file grandi
+    const anteprima = await file.slice(0, 65536).text()
+    const righeCampione = anteprima
       .split('\n')
       .map((r) => r.trim())
       .filter(Boolean)
 
-    if (righeNonVuote.length === 0) {
+    if (righeCampione.length === 0) {
       setError('Il file selezionato non contiene righe valide.')
       return
     }
 
-    if (nome.endsWith('.json')) {
-      try {
-        JSON.parse(contenuto)
-      } catch {
-        // Supporta anche il formato JSON Lines (una riga JSON per ogni connessione Zeek)
-        const tutteRigheJson = righeNonVuote.every((riga) => {
-          try {
-            const parsed = JSON.parse(riga)
-            return typeof parsed === 'object' && parsed !== null
-          } catch {
-            return false
-          }
-        })
-        if (!tutteRigheJson) {
-          setError('Il file .json non contiene un JSON o JSON Lines valido.')
-          return
-        }
-      }
+    // Rifiuta esplicitamente formato tabellare Zeek (#fields) o array JSON ([...])
+    if (righeCampione[0].startsWith('#') || righeCampione[0].startsWith('[')) {
+      setError('Formato non supportato: è richiesto Zeek JSON Lines (un oggetto JSON {...} per ogni riga).')
+      return
     }
 
-    if (nome.endsWith('.log')) {
-      const primaRiga = righeNonVuote[0] || ''
-      const sembraLogValido =
-        contenuto.includes('#fields') ||
-        contenuto.includes('\t') ||
-        primaRiga.startsWith('{')
+    // Controlla le prime righe complete (escludendo l'ultima se troncata dal taglio a 64 KB)
+    const righeDaVerificare =
+      file.size > 65536 && righeCampione.length > 1
+        ? righeCampione.slice(0, -1)
+        : righeCampione
 
-      if (!sembraLogValido) {
-        setError('Il file .log non ha una struttura valida (atteso formato Zeek o JSON).')
-        return
+    const tutteJsonLinesValide = righeDaVerificare.every((riga) => {
+      try {
+        const parsed = JSON.parse(riga)
+        return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+      } catch {
+        return false
       }
+    })
+
+    if (!tutteJsonLinesValide) {
+      setError('Il file non è in formato Zeek JSON Lines valido (atteso un oggetto JSON per riga).')
+      return
     }
 
     setError('')
@@ -76,7 +75,24 @@ export default function FileUpload({ onFileSelected }) {
 
   return (
     <section>
-      <h2>Caricamento log</h2>
+      <h2>Caricamento log e configurazione rete</h2>
+
+      <div className="subnet-box">
+        <label htmlFor="subnet-input">
+          <strong>Subnet locali monitorate (CIDR, separate da virgola):</strong>
+        </label>
+        <input
+          id="subnet-input"
+          type="text"
+          className="subnet-input"
+          value={localSubnets}
+          onChange={(e) => onSubnetsChange(e.target.value)}
+          placeholder="es. 192.168.1.0/24"
+        />
+        <small className="subnet-hint">
+          Esempio: <code>192.168.1.0/24</code> per reti domestiche oppure <code>192.0.2.0/24</code> per dataset sintetici.
+        </small>
+      </div>
 
       <div
         className={`dropzone ${isDragging ? 'dragging' : ''}`}
@@ -87,7 +103,7 @@ export default function FileUpload({ onFileSelected }) {
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
       >
-        <p>Trascina qui il file (es. conn.log) oppure</p>
+        <p>Trascina qui il file Zeek JSON Lines (es. <code>conn.log</code>) oppure</p>
 
         <label className="upload-btn">
           Scegli file
@@ -95,7 +111,10 @@ export default function FileUpload({ onFileSelected }) {
             type="file"
             accept=".log,.json"
             hidden
-            onChange={(e) => validaECarica(e.target.files[0])}
+            onChange={(e) => {
+              validaECarica(e.target.files[0])
+              e.target.value = ''
+            }}
           />
         </label>
       </div>

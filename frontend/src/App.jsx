@@ -5,9 +5,12 @@ import LogsTable from './components/LogsTable'
 
 export default function App() {
   const [status, setStatus] = useState('verifica in corso')
-  const [activeTab, setActiveTab] = useState('analisi') // 'analisi' oppure 'storico'
+  const [activeTab, setActiveTab] = useState('analisi')
 
-  // Dati della sessione corrente (file appena caricato)
+  // Configurazione subnet locali monitorate (modificabile dall'utente)
+  const [localSubnets, setLocalSubnets] = useState('192.168.1.0/24')
+
+  // Dati della sessione corrente
   const [fileName, setFileName] = useState('')
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [analysisError, setAnalysisError] = useState('')
@@ -21,7 +24,6 @@ export default function App() {
   const [savedLogs, setSavedLogs] = useState([])
   const [savedAlerts, setSavedAlerts] = useState([])
 
-  // Controllo stato servizi e caricamento storico salvato all'avvio
   useEffect(() => {
     fetch('/api/health')
       .then((response) => {
@@ -42,8 +44,12 @@ export default function App() {
       .catch(() => setStatus('API o database non disponibili: avvia Docker Compose'))
   }, [])
 
-  // Invia il file reale al backend FastAPI per parsing e rilevamento ibrido
   async function handleFileSelected(file) {
+    if (!localSubnets.trim()) {
+      setAnalysisError('Inserisci almeno una subnet locale valida prima di caricare il file (es. 192.168.1.0/24).')
+      return
+    }
+
     setFileName(file.name)
     setIsAnalyzing(true)
     setAnalysisError('')
@@ -52,6 +58,7 @@ export default function App() {
 
     const formData = new FormData()
     formData.append('file', file)
+    formData.append('local_subnets', localSubnets.trim())
 
     try {
       const response = await fetch('/api/analyze', {
@@ -89,7 +96,14 @@ export default function App() {
     }
   }
 
-  // Salva su PostgreSQL esclusivamente i log spuntati dall'utente
+  function toggleSelezionaTutti() {
+    if (selectedIds.length === logs.length) {
+      setSelectedIds([])
+    } else {
+      setSelectedIds(logs.map((riga) => riga.id))
+    }
+  }
+
   async function salvaSelezionati() {
     const logScelti = logs.filter((riga) => selectedIds.includes(riga.id))
     if (logScelti.length === 0) return
@@ -124,11 +138,14 @@ export default function App() {
     }
   }
 
+  const hostMlStats = analysisSummary?.ml_statistics?.['host-outbound']
+  const netMlStats = analysisSummary?.ml_statistics?.network
+
   return (
     <main>
-      <small>Group 39 · Ambiente integrato</small>
+      <small>Group 39 · Analisi Multi-Host & Network-Level</small>
       <h1>Log Analyzer</h1>
-      <p>Webapp per l'analisi dei log di rete di un singolo dispositivo</p>
+      <p>Webapp per l'analisi del traffico di rete multi-host e correlazione ibrida degli avvisi</p>
 
       <section>
         <h2>Stato dei servizi</h2>
@@ -159,12 +176,16 @@ export default function App() {
 
       {activeTab === 'analisi' && (
         <>
-          <FileUpload onFileSelected={handleFileSelected} />
+          <FileUpload
+            localSubnets={localSubnets}
+            onSubnetsChange={setLocalSubnets}
+            onFileSelected={handleFileSelected}
+          />
 
           {fileName && (
             <p>
               File selezionato: <strong>{fileName}</strong>
-              {isAnalyzing && ' · Analisi in corso...'}
+              {isAnalyzing && ' · Analisi multi-host e ML in corso...'}
             </p>
           )}
 
@@ -172,11 +193,30 @@ export default function App() {
 
           {analysisSummary && (
             <div className="info-box">
+              <strong>Subnet monitorate:</strong> {(analysisSummary.local_subnets || []).join(', ')}
+              <br />
               <strong>Sorgenti rilevate:</strong> Connessioni (disponibili) · DNS e HTTP (non presenti — l'assenza di sorgenti opzionali non è un errore)
               <br />
-              <strong>Riepilogo elaborazione:</strong> {analysisSummary.valid_events} eventi validi ·{' '}
+              <strong>Eventi e finestre (60s):</strong> {analysisSummary.valid_events} eventi validi ·{' '}
               {analysisSummary.discarded_rows} righe scartate ·{' '}
-              {analysisSummary.time_windows} finestre da 60s · Isolation Forest: {analysisSummary.ml_status}
+              {analysisSummary.network_windows} finestre network ·{' '}
+              {analysisSummary.host_windows} finestre host ({analysisSummary.host_outbound_windows} outbound)
+              <br />
+              <strong>Rilevamento e correlazione:</strong>{' '}
+              {analysisSummary.behavioral_alerts} alert regole + {analysisSummary.ml_alerts} alert ML →{' '}
+              <strong>{analysisSummary.hybrid_events} eventi ibridi correlati</strong> ({analysisSummary.correlated_alert_references} evidenze)
+              {hostMlStats && netMlStats && (
+                <>
+                  <br />
+                  <strong>Modelli Isolation Forest:</strong>{' '}
+                  Host-outbound ({hostMlStats.analyzed_windows}/{hostMlStats.input_windows} finestre, {hostMlStats.alerts} alert) ·{' '}
+                  Network ({netMlStats.analyzed_windows}/{netMlStats.input_windows} finestre, {netMlStats.alerts} alert)
+                </>
+              )}
+              <br />
+              <small>
+                Nota ambito: l'analisi ispeziona il traffico visibile nel file Zeek pertinente alle subnet dichiarate.
+              </small>
             </div>
           )}
 
@@ -186,6 +226,7 @@ export default function App() {
             logs={logs}
             selectedIds={selectedIds}
             onToggleSelect={toggleSelezione}
+            onToggleSelectAll={toggleSelezionaTutti}
           />
 
           {logs.length > 0 && (
@@ -212,7 +253,7 @@ export default function App() {
       )}
 
       <p className="footnote">
-        Motore ibrido attivo: regole comportamentali e Isolation Forest su finestre temporali da 60 secondi.
+        Motore ibrido attivo: regole comportamentali e doppio modello Isolation Forest (host-outbound + network) su finestre da 60 secondi.
       </p>
     </main>
   )

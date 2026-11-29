@@ -1,4 +1,6 @@
-"""API principale di Log Analyzer: analisi batch e persistenza selettiva su PostgreSQL."""
+"""API principale di Log Analyzer: analisi multi-host/network e persistenza su PostgreSQL."""
+import hashlib
+import ipaddress
 import json
 import os
 import sys
@@ -7,7 +9,7 @@ import types
 from pathlib import Path
 
 import psycopg
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from pydantic import BaseModel
 
 # Compatibilità import per eseguire sia dentro Docker (/app) sia dalla root del repo
@@ -19,29 +21,19 @@ if "backend" not in sys.modules:
     sys.modules["backend"] = _backend_pkg
     sys.modules["backend.app"] = _app_pkg
 
-from app.analysis.detection.behavioral import detect_behavioral_anomalies
-from app.analysis.detection.isolation_forest import (
-    detect_ml_anomalies,
-    load_model,
-)
-from app.analysis.features.connection_features import extract_connection_features
+from app.analysis.analysis_service import analyze_network_log
 from app.analysis.parsers.connection_parser import parse_connection_log
 
-app = FastAPI(title="Log Analyzer API", version="0.2.0")
+app = FastAPI(title="Log Analyzer API", version="0.3.0")
 
-# Percorso del modello Isolation Forest (funziona sia in Docker sia in locale)
-_CANDIDATE_MODEL_PATHS = [
-    Path(__file__).resolve().parents[1] / "models" / "isolation_forest.joblib",
-    Path("backend/models/isolation_forest.joblib"),
-]
-MODEL_PATH = next(
-    (p for p in _CANDIDATE_MODEL_PATHS if p.exists()),
-    _CANDIDATE_MODEL_PATHS[0],
-)
+# Nel container Docker corrisponde a /app/models; in locale a backend/models
+MODEL_DIR = Path(__file__).resolve().parents[1] / "models"
 
 RULE_LABELS = {
     "possible_port_scan": "Possibile Port Scan",
     "high_connection_volume": "Volume di connessioni elevato",
+    "BR-001": "Possibile Port Scan",
+    "BR-002": "Volume di connessioni elevato",
 }
 
 
@@ -55,6 +47,7 @@ def _get_db_connection():
 
 
 def _ensure_tables(conn):
+    """Crea le tabelle se assenti ed esegue in sicurezza le migrazioni incrementali."""
     with conn.cursor() as cur:
         cur.execute(
             """
@@ -86,54 +79,160 @@ def _ensure_tables(conn):
                 ip TEXT,
                 anomaly_score DOUBLE PRECISION,
                 motivo TEXT NOT NULL,
+                details JSONB,
                 created_at TIMESTAMPTZ DEFAULT NOW()
             )
+            """
+        )
+        cur.execute(
+            """
+            ALTER TABLE saved_alerts
+            ADD COLUMN IF NOT EXISTS details JSONB
             """
         )
     conn.commit()
 
 
-def _format_alerts(behavioral_alerts, ml_alerts):
-    formatted = []
-
-    for idx, alert in enumerate(behavioral_alerts, start=1):
-        tipo_base = RULE_LABELS.get(alert.get("type"), alert.get("type", "Regola comportamentale"))
-        rule_id = alert.get("rule_id", f"BR-{idx}")
-        finestra = f"{alert['window_start']} → {alert['window_end']}"
-        ip = alert.get("target_ip") or "Multipli (intera finestra)"
-
-        formatted.append(
-            {
-                "id": f"br-{idx}-{alert['window_start']}",
-                "tipo": f"{tipo_base} ({rule_id})",
-                "detection_method": "Regole comportamentali",
-                "finestra": finestra,
-                "ip": ip,
-                "anomaly_score": None,
-                "motivo": alert["reason"],
-            }
+def _parse_and_validate_subnets(raw_subnets: str) -> list[str]:
+    """Converte la stringa multipart delle subnet in lista CIDR validata."""
+    if not raw_subnets or not raw_subnets.strip():
+        raise HTTPException(
+            status_code=422,
+            detail="Specifica almeno una subnet locale in formato CIDR (es. 192.168.1.0/24).",
         )
 
-    for idx, alert in enumerate(ml_alerts, start=1):
-        finestra = f"{alert['window_start']} → {alert['window_end']}"
+    tokens = [
+        token.strip()
+        for token in raw_subnets.replace(";", ",").split(",")
+        if token.strip()
+    ]
+    if not tokens:
+        raise HTTPException(
+            status_code=422,
+            detail="Specifica almeno una subnet locale valida (es. 192.168.1.0/24).",
+        )
+
+    validated: list[str] = []
+    for token in tokens:
+        if "/" not in token:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Subnet non valida '{token}': indica il prefisso CIDR (es. {token}/24).",
+            )
+        try:
+            network = ipaddress.ip_network(token, strict=False)
+        except ValueError:
+            raise HTTPException(
+                status_code=422,
+                detail=f"Subnet non valida '{token}'. Usa un indirizzo di rete CIDR (es. 192.168.1.0/24).",
+            )
+        normalized = str(network)
+        if normalized not in validated:
+            validated.append(normalized)
+
+    return validated
+
+
+def _format_hybrid_events(hybrid_events: list[dict], filename: str) -> list[dict]:
+    """Adatta gli eventi ibridi mantenendo i campi legacy della UI e tutte le evidenze."""
+    formatted = []
+
+    for event in hybrid_events:
+        scope = event.get("analysis_scope") or "host"
+        host_ip = event.get("host_ip")
+        direction = event.get("traffic_direction") or "both"
+        window_start = event.get("window_start") or ""
+        window_end = event.get("window_end") or ""
+        priority = (event.get("priority") or "low").lower()
+        detected_by_both = bool(event.get("detected_by_both", False))
+        detection_methods = list(event.get("detection_methods") or [])
+        rule_ids = list(event.get("rule_ids") or [])
+        evidence = list(event.get("evidence") or [])
+
+        raw_score = event.get("max_anomaly_score")
+        anomaly_score = round(float(raw_score), 4) if raw_score is not None else None
+
+        rule_titles = [
+            f"{RULE_LABELS.get(rid, rid)} ({rid})" for rid in rule_ids
+        ]
+
+        if detected_by_both:
+            if rule_titles:
+                tipo = f"Evento ibrido: {', '.join(rule_titles)} + Anomalia statistica ML"
+            else:
+                tipo = "Evento ibrido: Regole comportamentali + Isolation Forest"
+            detection_method = "Ibrido (Regole comportamentali + Isolation Forest)"
+        elif "behavioral_rule" in detection_methods:
+            tipo = ", ".join(rule_titles) if rule_titles else "Anomalia comportamentale"
+            detection_method = "Regole comportamentali"
+        elif "isolation_forest" in detection_methods:
+            tipo = "Anomalia statistica (Isolation Forest)"
+            detection_method = "Isolation Forest (ML)"
+        else:
+            tipo = "Evento di sicurezza rilevato"
+            detection_method = ", ".join(detection_methods) or "Motore di analisi"
+
+        ip_label = "Intera rete osservata" if scope == "network" else (host_ip or "Host locale")
+        finestra = f"{window_start} → {window_end}"
+
+        reasons = []
+        for item in evidence:
+            reason_text = item.get("reason")
+            if reason_text and reason_text not in reasons:
+                reasons.append(reason_text)
+        motivo = "\n".join(reasons) if reasons else "Anomalia rilevata nella finestra temporale."
+
+        raw_key = (
+            f"{filename}|{scope}|{host_ip or 'network'}|{direction}|"
+            f"{window_start}|{window_end}|{','.join(sorted(rule_ids))}|"
+            f"{','.join(sorted(detection_methods))}"
+        )
+        digest = hashlib.sha1(raw_key.encode("utf-8")).hexdigest()[:12]
+        alert_id = f"hyb-{scope}-{digest}"
+
         formatted.append(
             {
-                "id": f"ml-{idx}-{alert['window_start']}",
-                "tipo": "Anomalia statistica (Isolation Forest)",
-                "detection_method": "Isolation Forest (ML)",
+                # Campi legacy richiesti dalla UI
+                "id": alert_id,
+                "tipo": tipo,
+                "detection_method": detection_method,
                 "finestra": finestra,
-                "ip": "Profilo finestra 60s",
-                "anomaly_score": round(float(alert["anomaly_score"]), 4),
-                "motivo": alert["reason"],
+                "ip": ip_label,
+                "anomaly_score": anomaly_score,
+                "motivo": motivo,
+                # Campi estesi Hybrid Detection
+                "type": event.get("type", "hybrid_event"),
+                "priority": priority,
+                "analysis_scope": scope,
+                "host_ip": host_ip,
+                "traffic_direction": direction,
+                "window_start": window_start,
+                "window_end": window_end,
+                "detected_by_both": detected_by_both,
+                "rule_ids": rule_ids,
+                "detection_methods": detection_methods,
+                "alert_count": int(event.get("alert_count", len(evidence))),
+                "max_anomaly_score": anomaly_score,
+                "evidence": evidence,
             }
         )
 
     return formatted
 
 
+@app.on_event("startup")
+def init_db_on_startup():
+    """Tenta l'inizializzazione schema all'avvio del container senza bloccare il boot."""
+    try:
+        with _get_db_connection() as conn:
+            _ensure_tables(conn)
+    except Exception:
+        pass
+
+
 @app.get("/api/health")
 def health():
-    """Controlla la connessione al database e inizializza le tabelle se assenti."""
+    """Controlla la connessione al database e verifica le tabelle."""
     try:
         with _get_db_connection() as connection:
             _ensure_tables(connection)
@@ -149,16 +248,21 @@ def health():
 def info():
     return {
         "project": "Log Analyzer",
-        "scope": "network events of a single device",
-        "detection_engine": "hybrid (behavioral rules + isolation forest)",
+        "scope": "multi-host and network-level traffic analysis",
+        "detection_engine": "hybrid (behavioral rules + dual isolation forest models)",
     }
 
 
 @app.post("/api/analyze")
-async def analyze_log_file(file: UploadFile = File(...)):
-    """Riceve un file conn.log (JSON Lines), esegue parsing, finestre 60s e rilevamento ibrido."""
+async def analyze_log_file(
+    file: UploadFile = File(...),
+    local_subnets: str = Form(""),
+):
+    """Riceve un file Zeek JSON Lines e le subnet locali, eseguendo l'analisi multi-host."""
     if not file.filename:
         raise HTTPException(status_code=400, detail="Nessun file ricevuto")
+
+    parsed_subnets = _parse_and_validate_subnets(local_subnets)
 
     raw_bytes = await file.read()
     if not raw_bytes:
@@ -170,51 +274,78 @@ async def analyze_log_file(file: UploadFile = File(...)):
             tmp.write(raw_bytes)
             tmp_path = Path(tmp.name)
 
-        # 1. Parsing e normalizzazione
-        events, parse_errors = parse_connection_log(tmp_path)
-        if not events:
-            detail = parse_errors[0] if parse_errors else "Nessun record di connessione valido trovato nel file."
-            raise HTTPException(status_code=422, detail=detail)
+        analysis = analyze_network_log(
+            file_path=tmp_path,
+            local_subnets=parsed_subnets,
+            model_dir=MODEL_DIR,
+        )
 
-        # Aggiunge un ID univoco per la selezione tramite checkbox nel frontend
+        # Usa gli eventi già restituiti dal servizio se disponibili; fallback sicuro altrimenti
+        raw_events = analysis.get("logs")
+        if raw_events is None:
+            raw_events, _ = parse_connection_log(tmp_path)
+
         logs_with_id = []
-        for idx, ev in enumerate(events, start=1):
+        for idx, ev in enumerate(raw_events, start=1):
             row = dict(ev)
-            row["id"] = f"{idx}-{ev['timestamp']}-{ev['src_ip']}-{ev['dst_ip']}-{ev.get('dst_port')}"
+            conn_state = ev.get("conn_state") or ev.get("connection_state")
+            row["conn_state"] = conn_state
+            row["connection_state"] = conn_state
+            row["id"] = (
+                f"{file.filename}-{idx}-{ev.get('timestamp')}-"
+                f"{ev.get('src_ip')}-{ev.get('dst_ip')}-{ev.get('dst_port')}"
+            )
             logs_with_id.append(row)
 
-        # 2. Estrazione features su finestre temporali da 60 secondi
-        windows = extract_connection_features(events, window_seconds=60)
+        formatted_alerts = _format_hybrid_events(
+            analysis.get("alerts", []),
+            filename=file.filename,
+        )
 
-        # 3. Motore a regole comportamentali
-        behavioral_alerts = detect_behavioral_anomalies(windows)
+        service_summary = analysis.get("summary", {})
+        ml_stats = analysis.get("ml_statistics", {})
 
-        # 4. Motore Isolation Forest (Machine Learning)
-        ml_alerts = []
-        ml_status = "attivo"
-        try:
-            bundle = load_model(MODEL_PATH)
-            ml_result = detect_ml_anomalies(windows, bundle)
-            ml_alerts = ml_result.get("alerts", [])
-        except Exception as exc:
-            ml_status = f"non attivo ({exc})"
-
-        all_alerts = _format_alerts(behavioral_alerts, ml_alerts)
+        summary = {
+            # Campi legacy letti dalla UI
+            "valid_events": service_summary.get("valid_events", len(logs_with_id)),
+            "discarded_rows": service_summary.get("invalid_rows", 0),
+            "time_windows": service_summary.get("network_windows", 0),
+            "ml_status": "attivo (host-outbound + network)",
+            "sources_detected": ["connection"],
+            # Nuove metriche multi-host / hybrid
+            "network_windows": service_summary.get("network_windows", 0),
+            "host_windows": service_summary.get("host_windows", 0),
+            "host_outbound_windows": service_summary.get("host_outbound_windows", 0),
+            "ml_alerts": service_summary.get("ml_alerts", 0),
+            "behavioral_alerts": service_summary.get("behavioral_alerts", 0),
+            "hybrid_events": service_summary.get("hybrid_events", len(formatted_alerts)),
+            "correlated_alert_references": service_summary.get(
+                "correlated_alert_references", 0
+            ),
+            "ml_statistics": ml_stats,
+            "local_subnets": parsed_subnets,
+        }
 
         return {
             "filename": file.filename,
             "logs": logs_with_id,
-            "alerts": all_alerts,
-            "summary": {
-                "valid_events": len(logs_with_id),
-                "discarded_rows": len(parse_errors),
-                "time_windows": len(windows),
-                "ml_status": ml_status,
-                "sources_detected": ["connection"],
-            },
+            "alerts": formatted_alerts,
+            "summary": summary,
         }
+    except FileNotFoundError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Artefatto modello non trovato nel container: {exc}",
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="Errore interno durante l'elaborazione del file di log.",
+        )
     finally:
         if tmp_path and tmp_path.exists():
             tmp_path.unlink(missing_ok=True)
@@ -222,7 +353,7 @@ async def analyze_log_file(file: UploadFile = File(...)):
 
 @app.get("/api/logs")
 def get_saved_history():
-    """Restituisce i log selezionati dall'utente e gli avvisi salvati su PostgreSQL."""
+    """Restituisce i log selezionati e gli eventi ibridi completi salvati su PostgreSQL."""
     try:
         with _get_db_connection() as conn:
             _ensure_tables(conn)
@@ -247,6 +378,7 @@ def get_saved_history():
                         "duration": row[7],
                         "bytes_sent": row[8],
                         "bytes_received": row[9],
+                        "conn_state": row[10],
                         "connection_state": row[10],
                     }
                     for row in cur.fetchall()
@@ -254,13 +386,14 @@ def get_saved_history():
 
                 cur.execute(
                     """
-                    SELECT alert_key, tipo, detection_method, finestra, ip, anomaly_score, motivo
+                    SELECT alert_key, tipo, detection_method, finestra, ip, anomaly_score, motivo, details
                     FROM saved_alerts
                     ORDER BY id DESC
                     """
                 )
-                alerts = [
-                    {
+                alerts = []
+                for row in cur.fetchall():
+                    base_alert = {
                         "id": row[0],
                         "tipo": row[1],
                         "detection_method": row[2],
@@ -269,8 +402,20 @@ def get_saved_history():
                         "anomaly_score": row[5],
                         "motivo": row[6],
                     }
-                    for row in cur.fetchall()
-                ]
+                    raw_details = row[7]
+                    if isinstance(raw_details, str):
+                        try:
+                            raw_details = json.loads(raw_details)
+                        except json.JSONDecodeError:
+                            raw_details = None
+
+                    if isinstance(raw_details, dict):
+                        merged = {**raw_details, **base_alert}
+                        merged["evidence"] = raw_details.get("evidence", [])
+                        alerts.append(merged)
+                    else:
+                        base_alert["evidence"] = []
+                        alerts.append(base_alert)
 
         return {"logs": logs, "alerts": alerts}
     except (psycopg.Error, KeyError) as exc:
@@ -279,7 +424,7 @@ def get_saved_history():
 
 @app.post("/api/logs")
 def save_selected_logs(payload: SaveLogsPayload):
-    """Salva su PostgreSQL esclusivamente i log selezionati dall'utente e gli avvisi."""
+    """Salva su PostgreSQL i log selezionati e gli eventi ibridi con i dettagli JSONB."""
     try:
         inserted_logs = 0
         with _get_db_connection() as conn:
@@ -290,6 +435,7 @@ def save_selected_logs(payload: SaveLogsPayload):
                         item.get("id")
                         or f"{item.get('timestamp')}-{item.get('src_ip')}-{item.get('dst_ip')}-{item.get('dst_port')}"
                     )
+                    conn_state = item.get("connection_state") or item.get("conn_state")
                     cur.execute(
                         """
                         INSERT INTO saved_logs (
@@ -310,7 +456,7 @@ def save_selected_logs(payload: SaveLogsPayload):
                             item.get("duration"),
                             item.get("bytes_sent"),
                             item.get("bytes_received"),
-                            item.get("connection_state"),
+                            conn_state,
                         ),
                     )
                     inserted_logs += cur.rowcount
@@ -320,13 +466,15 @@ def save_selected_logs(payload: SaveLogsPayload):
                         alert.get("id")
                         or f"{alert.get('tipo')}-{alert.get('finestra')}-{alert.get('ip')}"
                     )
+                    details_json = json.dumps(alert)
                     cur.execute(
                         """
                         INSERT INTO saved_alerts (
-                            alert_key, tipo, detection_method, finestra, ip, anomaly_score, motivo
+                            alert_key, tipo, detection_method, finestra, ip, anomaly_score, motivo, details
                         )
-                        VALUES (%s, %s, %s, %s, %s, %s, %s)
-                        ON CONFLICT (alert_key) DO NOTHING
+                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s::jsonb)
+                        ON CONFLICT (alert_key) DO UPDATE
+                        SET details = COALESCE(saved_alerts.details, EXCLUDED.details)
                         """,
                         (
                             alert_key,
@@ -336,6 +484,7 @@ def save_selected_logs(payload: SaveLogsPayload):
                             alert.get("ip"),
                             alert.get("anomaly_score"),
                             alert.get("motivo"),
+                            details_json,
                         ),
                     )
             conn.commit()
