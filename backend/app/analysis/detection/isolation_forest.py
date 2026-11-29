@@ -444,6 +444,17 @@ def detect_ml_anomalies(windows, bundle):
 
         # Creiamo un alert strutturato.
         alerts.append({
+            # Indica se l'anomalia riguarda
+            # un singolo host o l'intera rete.
+            "analysis_scope": window.get("analysis_scope"),
+
+            # Indirizzo IP dell'host monitorato.
+            # Vale None per le statistiche globali.
+            "host_ip": window.get("host_ip"),
+
+            # Direzione del traffico rispetto all'host.
+            "traffic_direction": window.get("traffic_direction"),
+            
             "type": "statistical_anomaly",
 
             "detection_method": "isolation_forest",

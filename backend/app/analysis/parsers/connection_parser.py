@@ -187,7 +187,7 @@ def normalize_connection(record):
     Converte un singolo record Zeek nel formato
     interno utilizzato dal Log Analyzer.
     """
-
+    
     # Ogni riga del conn.log deve rappresentare
     # un oggetto JSON, che Python interpreta
     # come dizionario.
@@ -234,6 +234,10 @@ def normalize_connection(record):
     # di rilevamento delle anomalie.
 
     return {
+        # Conserviamo lo stato della connessione
+        # rilevato da Zeek per le analisi diagnostiche.
+        "conn_state": record.get("conn_state"),
+        
         "timestamp": timestamp,
 
         # Identifica il tipo di sorgente.

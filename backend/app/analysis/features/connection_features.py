@@ -145,6 +145,9 @@ def extract_connection_features(
         if window_start_seconds not in windows:
 
             windows[window_start_seconds] = {
+                # Associa a ogni coppia (IP origine, IP destinazione)
+                # l'insieme delle porte differenti contattate.
+                "_ports_by_pair": {},
                 "connection_count": 0,
                 # Conta quanti eventi della finestra contengono
                 # effettivamente una porta di destinazione.
@@ -188,6 +191,7 @@ def extract_connection_features(
 
         # Recuperiamo l'indirizzo IP e la porta
         # di destinazione dell'evento corrente.
+        src_ip = event.get("src_ip")
         dst_ip = event.get("dst_ip")
         dst_port = event.get("dst_port")
 
@@ -227,15 +231,27 @@ def extract_connection_features(
 
                 # Se l'IP non è ancora presente nel dizionario,
                 # setdefault() crea un insieme vuoto.
-                ports = current["_ports_by_dst_ip"].setdefault(
+                current["_ports_by_dst_ip"].setdefault(
                     dst_ip,
                     set()
-                )
+                ).add(dst_port)
 
                 # Aggiunge la porta all'insieme
-                # relativo a questo indirizzo IP.
-                ports.add(dst_port)
+                # relativo a questo indirizzo IP
+                if src_ip is not None:
 
+                    # Nuova funzionalità:
+                    # raggruppiamo le porte per coppia
+                    # (originatore, destinatario).
+                    #
+                    # Serve per distinguere una scansione
+                    # proveniente da un singolo host
+                    # da connessioni di sorgenti differenti.
+                    pair = (src_ip, dst_ip)
+
+                    current["_ports_by_pair"].setdefault(
+                        pair, set()
+                    ).add(dst_port)
 
         # ------------------------------------------------
         # UNIQUE DESTINATION PORTS
@@ -370,6 +386,38 @@ def extract_connection_features(
             # Nessuna porta disponibile in questa finestra.
             target_ip = None
             max_ports = 0
+        
+        # Recuperiamo le porte raggruppate per
+        # coppia sorgente-destinazione.
+        pair_ports = current["_ports_by_pair"]
+
+        if pair_ports:
+
+            # Selezioniamo la coppia con più porte
+            # differenti contattate nella finestra.
+            #
+            # Il secondo criterio rende deterministico
+            # il risultato in caso di parità.
+            top_pair = max(
+                pair_ports,
+                key=lambda pair: (
+                    len(pair_ports[pair]),
+                    pair
+                )
+            )
+
+            max_pair_ports = len(pair_ports[top_pair])
+
+            # top_pair è una tupla:
+            # (indirizzo origine, indirizzo destinazione).
+            max_pair_src_ip = top_pair[0]
+            max_pair_dst_ip = top_pair[1]
+
+        else:
+            max_pair_ports = 0
+            max_pair_src_ip = None
+            max_pair_dst_ip = None
+
         # Costruiamo il dizionario finale.
         # Non includiamo i set e gli accumulatori
         # temporanei utilizzati durante i calcoli.
@@ -406,6 +454,10 @@ def extract_connection_features(
 
             "duration_observed_count":
                 current["duration_observed_count"],
+            
+            "max_unique_ports_single_pair": max_pair_ports,
+            "max_pair_src_ip": max_pair_src_ip,
+            "max_pair_dst_ip": max_pair_dst_ip
         }
 
         results.append(features)

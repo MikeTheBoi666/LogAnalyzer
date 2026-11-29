@@ -26,11 +26,17 @@ from backend.app.analysis.features.connection_features import (
 
 DEFAULT_THRESHOLDS = {
 
-    # Porte differenti contattate sullo stesso IP.
+    # Porte differenti contattate dalla stessa
+    # sorgente verso la stessa destinazione.
     "multiport_unique_ports": 15,
 
-    # Numero totale di connessioni in una finestra.
+    # Numero di connessioni per singolo host
+    # e direzione in 60 secondi.
     "high_connection_count": 100,
+
+    # Numero di connessioni nell'intera rete.
+    # Valore iniziale da calibrare.
+    "network_high_connection_count": 1000,
 }
 
 
@@ -179,7 +185,63 @@ def _validate_window(window):
 #    POSSIBLE PORT SCAN
 # ---------------------------------------------------
 
+
 def _port_scan_rule(window, thresholds):
+    """
+    Rileva molte porte differenti contattate
+    dalla stessa sorgente verso la stessa
+    destinazione in una finestra temporale.
+    """
+
+    # Per i dati della nuova Feature Extraction
+    # utilizziamo il conteggio per coppia IP.
+    if "max_unique_ports_single_pair" in window:
+
+        ports = window["max_unique_ports_single_pair"]
+
+        source = window.get("max_pair_src_ip")
+        target = window.get("max_pair_dst_ip")
+
+    else:
+
+        # Compatibilità con i vecchi test e
+        # con le finestre generate in precedenza.
+        ports = window["max_unique_ports_single_dst_ip"]
+
+        source = window.get("host_ip")
+        target = window["max_ports_dst_ip"]
+
+    threshold = thresholds["multiport_unique_ports"]
+
+    # Nessuna segnalazione se non superiamo
+    # la soglia configurata.
+    if ports < threshold:
+        return None
+
+    return {
+        "rule_id": "BR-001",
+        "type": "possible_port_scan",
+        "detection_method": "behavioral_rule",
+        "severity": "medium",
+
+        "window_start": window["window_start"],
+        "window_end": window["window_end"],
+
+        # Identifichiamo entrambi gli endpoint.
+        "source_ip": source,
+        "target_ip": target,
+
+        "observed_value": ports,
+        "threshold": threshold,
+
+        "reason": (
+            f"{ports} distinct ports were contacted "
+            f"from {source} to {target} within "
+            "one time window. "
+            "Possible port scanning activity."
+        )
+    }
+
     """
     Verifica se sono state contattate molte
     porte differenti sullo stesso IP.
@@ -261,9 +323,22 @@ def _high_connection_rule(window, thresholds):
     # Numero di connessioni nella finestra.
     count = window["connection_count"]
 
-    # Soglia configurata.
-    threshold = thresholds["high_connection_count"]
+    # Se stiamo analizzando la rete complessiva,
+    # utilizziamo la soglia network-level.
+    if window.get("analysis_scope") == "network":
 
+        threshold = thresholds[
+            "network_high_connection_count"
+        ]
+
+    else:
+
+        # Per le finestre dei singoli dispositivi
+        # manteniamo la soglia host-level.
+        threshold = thresholds[
+            "high_connection_count"
+        ]
+        
     if count < threshold:
         return None
 
@@ -302,63 +377,79 @@ def _high_connection_rule(window, thresholds):
 # 6. BEHAVIORAL DETECTION ENGINE
 # ---------------------------------------------------
 
+
 def detect_behavioral_anomalies(
     feature_windows,
     thresholds=None
 ):
     """
-    Applica tutte le regole comportamentali
-    alle finestre prodotte dalla Feature Extraction.
+    Applica le regole alle finestre temporali.
 
-    Parametri:
-        feature_windows:
-            lista di finestre con features.
-
-        thresholds:
-            dizionario opzionale delle soglie.
-
-    Restituisce:
-        lista degli alert generati.
+    Supporta:
+    - network-level analysis;
+    - host-level analysis;
+    - finestre legacy dei test precedenti.
     """
 
-    # Prepariamo e validiamo le soglie.
     settings = _validated_thresholds(thresholds)
-
-    # Lista che conterrà gli alert.
     alerts = []
 
-    # Le regole sono funzioni indipendenti.
-    #
-    # Questo permette di aggiungere nuove regole
-    # senza modificare il parser o la Feature Extraction.
-    #
-    # In futuro questa struttura potrà essere
-    # evoluta verso uno Strategy Pattern.
-    rules = (
-        _port_scan_rule,
-        _high_connection_rule
-    )
-
-    # Analizziamo una finestra alla volta.
     for window in feature_windows:
 
-        # Verifichiamo l'input prima di applicare
-        # qualsiasi regola.
+        # Riutilizziamo la validazione esistente.
         _validate_window(window)
 
-        # Applichiamo tutte le regole disponibili.
+        scope = window.get(
+            "analysis_scope",
+            "legacy"
+        )
+
+        # L'analisi globale può generare alert
+        # sul volume complessivo delle connessioni.
+        #
+        # Evitiamo di duplicare il rilevamento
+        # delle scansioni già effettuato per host.
+        if scope == "network":
+
+            rules = (
+                _high_connection_rule,
+            )
+
+        else:
+
+            # Le finestre host-level utilizzano
+            # entrambe le regole.
+            #
+            # BR-001 sfrutta le nuove informazioni
+            # sulle coppie sorgente-destinazione.
+            rules = (
+                _port_scan_rule,
+                _high_connection_rule
+            )
+
         for rule in rules:
 
             alert = rule(window, settings)
 
-            # Le funzioni restituiscono None
-            # quando la condizione non è verificata.
-            #
-            # Salviamo soltanto gli alert generati.
-            if alert is not None:
-                alerts.append(alert)
+            if alert is None:
+                continue
+
+            # Aggiungiamo il contesto che servirà
+            # successivamente alla dashboard.
+            alert["analysis_scope"] = scope
+
+            alert["host_ip"] = window.get(
+                "host_ip"
+            )
+
+            alert["traffic_direction"] = window.get(
+                "traffic_direction"
+            )
+
+            alerts.append(alert)
 
     return alerts
+
 
 
 # ---------------------------------------------------
