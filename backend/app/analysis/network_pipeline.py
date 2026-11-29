@@ -8,6 +8,10 @@ from backend.app.analysis.parsers.connection_parser import (
     parse_connection_log
 )
 
+from backend.app.analysis.analysis_service import (
+    analyze_network_log
+)
+
 from backend.app.analysis.detection.hybrid import (
     correlate_alerts
 )
@@ -57,11 +61,75 @@ def main():
 
     parser.add_argument(
         "--scope",
-        choices=("network", "host-outbound"),
+
+        # I primi due valori servono anche
+        # per addestrare i modelli separatamente.
+        #
+        # "both" serve esclusivamente
+        # per eseguire la detection combinata.
+        choices=("network", "host-outbound", "both"),
+
         default="host-outbound"
     )
 
     args = parser.parse_args()
+
+    
+    # ------------------------------------------------
+    # COMBINED DETECTION MODE
+    # ------------------------------------------------
+    #
+    # Intercettiamo --scope both prima della
+    # vecchia pipeline, così non ripetiamo
+    # inutilmente il parsing e la Feature Extraction.
+
+    if args.scope == "both":
+
+        # Il training dei due modelli deve restare
+        # separato perché le distribuzioni
+        # delle features sono differenti.
+        if args.mode != "detect":
+            parser.error(
+                "--scope both is available "
+                "only in detect mode"
+            )
+
+        # Richiamiamo il nuovo servizio.
+        result = analyze_network_log(
+            file_path=args.log_file,
+            local_subnets=args.subnet
+        )
+
+        # Mostriamo le statistiche generali.
+        print("\n--- COMBINED DETECTION SUMMARY ---")
+
+        print(json.dumps(
+            result["summary"],
+            indent=2
+        ))
+
+        # Mostriamo le statistiche separate
+        # di ciascun modello Isolation Forest.
+        print("\n--- ML MODEL STATISTICS ---")
+
+        print(json.dumps(
+            result["ml_statistics"],
+            indent=2
+        ))
+
+        # Per evitare stampe molto lunghe,
+        # visualizziamo soltanto cinque eventi.
+        print("\n--- HYBRID EVENTS (FIRST 5) ---")
+
+        print(json.dumps(
+            result["alerts"][:5],
+            indent=2
+        ))
+
+        # Evitiamo di eseguire anche il ramo
+        # precedente di training/detection.
+        return
+
 
     # STEP 1: Parsing e normalizzazione.
     events, errors = parse_connection_log(
