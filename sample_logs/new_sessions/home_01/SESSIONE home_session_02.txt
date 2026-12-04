@@ -1,0 +1,16 @@
+SESSIONE: home_session_02
+DATA: 29/11/2026
+DISPOSITIVO: PC Windows
+INTERFACCIA: Wi-Fi
+SUBNET: 192.168.1.0/24
+TIPO: traffico benigno osservato
+
+00:00-00:10  Utilizzo ChatGPT e Youtube e Discord
+00:10-00:20  GitHub Discord Youtube ChatGPT
+00:20-00:30  IDLE
+00:30-00:40  Ricerche e Instagram e whatsapp
+
+NOTE:
+- Nessun test di attacco intenzionale
+- Eventuali aggiornamenti automatici
+- Dispositivi o applicazioni particolarmente attivi

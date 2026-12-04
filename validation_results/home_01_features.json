@@ -1,0 +1,195 @@
+{
+  "purpose": "descriptive feature distribution comparison (not attack classification)",
+  "baseline": {
+    "path": "sample_logs\\training_home_conn.log",
+    "subnets": [
+      "192.168.1.0/24"
+    ],
+    "valid_events": 3713,
+    "invalid_rows": 0,
+    "host_outbound": {
+      "total_windows": 149,
+      "eligible_windows": 149,
+      "excluded_windows": 0,
+      "features": {
+        "connection_count": {
+          "min": 1,
+          "median": 20,
+          "p90": 28,
+          "max": 98
+        },
+        "unique_dst_ips": {
+          "min": 1,
+          "median": 2,
+          "p90": 16,
+          "max": 44
+        },
+        "unique_dst_ports": {
+          "min": 1,
+          "median": 1,
+          "p90": 4,
+          "max": 8
+        },
+        "max_unique_ports_single_dst_ip": {
+          "min": 1,
+          "median": 1,
+          "p90": 1,
+          "max": 2
+        }
+      }
+    },
+    "network": {
+      "total_windows": 62,
+      "eligible_windows": 62,
+      "excluded_windows": 0,
+      "features": {
+        "connection_count": {
+          "min": 13,
+          "median": 36.0,
+          "p90": 64,
+          "max": 120
+        },
+        "unique_dst_ips": {
+          "min": 7,
+          "median": 12.0,
+          "p90": 20,
+          "max": 47
+        },
+        "unique_dst_ports": {
+          "min": 3,
+          "median": 4.0,
+          "p90": 6,
+          "max": 9
+        },
+        "max_unique_ports_single_dst_ip": {
+          "min": 1,
+          "median": 1.0,
+          "p90": 3,
+          "max": 3
+        }
+      }
+    }
+  },
+  "candidate": {
+    "path": "sample_logs\\new_sessions\\home_01\\conn.log",
+    "subnets": [
+      "192.168.1.0/24"
+    ],
+    "valid_events": 2206,
+    "invalid_rows": 0,
+    "host_outbound": {
+      "total_windows": 61,
+      "eligible_windows": 61,
+      "excluded_windows": 0,
+      "features": {
+        "connection_count": {
+          "min": 1,
+          "median": 6,
+          "p90": 49,
+          "max": 191
+        },
+        "unique_dst_ips": {
+          "min": 1,
+          "median": 4,
+          "p90": 14,
+          "max": 29
+        },
+        "unique_dst_ports": {
+          "min": 1,
+          "median": 2,
+          "p90": 5,
+          "max": 10
+        },
+        "max_unique_ports_single_dst_ip": {
+          "min": 1,
+          "median": 1,
+          "p90": 1,
+          "max": 3
+        }
+      }
+    },
+    "network": {
+      "total_windows": 38,
+      "eligible_windows": 38,
+      "excluded_windows": 0,
+      "features": {
+        "connection_count": {
+          "min": 4,
+          "median": 19.5,
+          "p90": 90,
+          "max": 193
+        },
+        "unique_dst_ips": {
+          "min": 3,
+          "median": 9.0,
+          "p90": 19,
+          "max": 31
+        },
+        "unique_dst_ports": {
+          "min": 1,
+          "median": 4.0,
+          "p90": 7,
+          "max": 11
+        },
+        "max_unique_ports_single_dst_ip": {
+          "min": 1,
+          "median": 1.0,
+          "p90": 2,
+          "max": 3
+        }
+      }
+    }
+  },
+  "median_comparison": {
+    "host_outbound": {
+      "connection_count": {
+        "baseline_median": 20,
+        "candidate_median": 6,
+        "candidate_over_baseline": 0.3
+      },
+      "unique_dst_ips": {
+        "baseline_median": 2,
+        "candidate_median": 4,
+        "candidate_over_baseline": 2.0
+      },
+      "unique_dst_ports": {
+        "baseline_median": 1,
+        "candidate_median": 2,
+        "candidate_over_baseline": 2.0
+      },
+      "max_unique_ports_single_dst_ip": {
+        "baseline_median": 1,
+        "candidate_median": 1,
+        "candidate_over_baseline": 1.0
+      }
+    },
+    "network": {
+      "connection_count": {
+        "baseline_median": 36.0,
+        "candidate_median": 19.5,
+        "candidate_over_baseline": 0.5417
+      },
+      "unique_dst_ips": {
+        "baseline_median": 12.0,
+        "candidate_median": 9.0,
+        "candidate_over_baseline": 0.75
+      },
+      "unique_dst_ports": {
+        "baseline_median": 4.0,
+        "candidate_median": 4.0,
+        "candidate_over_baseline": 1.0
+      },
+      "max_unique_ports_single_dst_ip": {
+        "baseline_median": 1.0,
+        "candidate_median": 1.0,
+        "candidate_over_baseline": 1.0
+      }
+    }
+  },
+  "limitations": [
+    "Host-outbound windows may combine multiple host identities; compare with care.",
+    "Quantiles are descriptive; they do not establish causality or calibrate scores.",
+    "Only windows with complete destination-port observations are included in feature statistics.",
+    "The candidate file must remain a held-out test set; do not tune hyperparameters on its labels."
+  ]
+}

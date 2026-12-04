@@ -1,0 +1,35 @@
+{
+  "description": "Log Analyzer - Isolation Forest v2 - frozen session split",
+  "sessions": [
+    {
+      "id": "training_home_original",
+      "role": "train",
+      "path": "sample_logs/training_home_conn.log",
+      "subnets": ["192.168.1.0/24"]
+    },
+    {
+      "id": "home_01",
+      "role": "train",
+      "path": "sample_logs/new_sessions/home_01/conn.log",
+      "subnets": ["192.168.1.0/24"]
+    },
+    {
+      "id": "hotspot_03",
+      "role": "train",
+      "path": "sample_logs/new_sessions/hotspot_03/conn.log",
+      "subnets": ["192.168.248.0/24"]
+    },
+    {
+      "id": "home_02",
+      "role": "calibration",
+      "path": "sample_logs/new_sessions/home_02/conn.log",
+      "subnets": ["192.168.1.0/24"]
+    },
+    {
+      "id": "otherHome_04",
+      "role": "test",
+      "path": "sample_logs/new_sessions/otherHome_04/conn.log",
+      "subnets": ["192.168.0.0/24"]
+    }
+  ]
+}

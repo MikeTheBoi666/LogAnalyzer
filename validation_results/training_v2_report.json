@@ -1,0 +1,79 @@
+{
+  "purpose": "multi-session Isolation Forest v2 training",
+  "created_utc": "2026-12-04T17:24:34+00:00",
+  "source_manifest": "backend\\training\\dataset_manifest_v2.json",
+  "dry_run": false,
+  "sessions": [
+    {
+      "id": "training_home_original",
+      "role": "train",
+      "used_for_training": true,
+      "file": "training_home_conn.log",
+      "sha256": "bd4ae36257d0e5679dbdd94e9fa50f9e5045cfaae486bd187fd4f99026f15df3",
+      "subnets": [
+        "192.168.1.0/24"
+      ],
+      "valid_events": 3713,
+      "invalid_rows": 0,
+      "host_outbound_windows": 149,
+      "eligible_host_outbound_windows": 149,
+      "network_windows": 62,
+      "eligible_network_windows": 62
+    },
+    {
+      "id": "home_01",
+      "role": "train",
+      "used_for_training": true,
+      "file": "conn.log",
+      "sha256": "d350f11b15d9515f29590ab59fc67a9b422340f8ec7906865c33d08d5c66a0a2",
+      "subnets": [
+        "192.168.1.0/24"
+      ],
+      "valid_events": 2206,
+      "invalid_rows": 0,
+      "host_outbound_windows": 61,
+      "eligible_host_outbound_windows": 61,
+      "network_windows": 38,
+      "eligible_network_windows": 38
+    },
+    {
+      "id": "hotspot_03",
+      "role": "train",
+      "used_for_training": true,
+      "file": "conn.log",
+      "sha256": "041ce72ff1909ce61d33363ac90be4fef7d450b28ab1c3701ab1d89155be87e7",
+      "subnets": [
+        "192.168.248.0/24"
+      ],
+      "valid_events": 1573,
+      "invalid_rows": 0,
+      "host_outbound_windows": 41,
+      "eligible_host_outbound_windows": 41,
+      "network_windows": 41,
+      "eligible_network_windows": 41
+    },
+    {
+      "id": "home_02",
+      "role": "calibration",
+      "used_for_training": false
+    },
+    {
+      "id": "otherHome_04",
+      "role": "test",
+      "used_for_training": false
+    }
+  ],
+  "profiles": {
+    "host-outbound": {
+      "eligible_training_windows": 251,
+      "skipped_by_trainer": 0,
+      "model_file": "backend\\models\\host_outbound_iforest_v2.joblib"
+    },
+    "network": {
+      "eligible_training_windows": 141,
+      "skipped_by_trainer": 0,
+      "model_file": "backend\\models\\network_iforest_v2.joblib"
+    }
+  },
+  "note": "Held-out calibration/test sessions were not parsed or used for fitting. The v1 model files are unchanged."
+}

@@ -1,0 +1,16 @@
+SESSIONE: hotspot_session_03
+DATA: 01/12/2026
+DISPOSITIVO: PC Windows
+INTERFACCIA: Hotspot Wi-Fi da Telefono
+SUBNET: 192.168.248.0/24
+TIPO: traffico benigno osservato
+
+00:00-00:10  Youtube, Docker, WhatsApp e VisualStudio sta runnando un codice con Ollama, ipconfig
+00:10-00:20  Youtube, Docker, WhatsApp e VisualStudio sta runnando un codice con Ollama e ricerche internet, accesso sito università
+00:20-00:30  Youtube, Docker, WhatsApp e VisualStudio sta runnando un codice con Ollama e ricerche internet, localhost qdrant
+00:30-00:40  Youtube, Docker, WhatsApp e VisualStudio sta runnando un codice con Ollama e ricerche internet
+
+NOTE:
+- Nessun test di attacco intenzionale
+- Eventuali aggiornamenti automatici
+- Dispositivi o applicazioni particolarmente attivi

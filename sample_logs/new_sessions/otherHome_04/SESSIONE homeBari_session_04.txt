@@ -1,0 +1,14 @@
+SESSIONE: homeBari_session_04
+DATA: 02/12/2026
+DISPOSITIVO: PC Windows
+INTERFACCIA: Wi-fi casa Bari
+SUBNET: 192.168.0.0/24
+TIPO: traffico benigno osservato
+
+Tutto il tempo  Youtube, WhatsApp e Steam e teams in background
+
+
+NOTE:
+- Nessun test di attacco intenzionale
+- Eventuali aggiornamenti automatici
+- Dispositivi o applicazioni particolarmente attivi
