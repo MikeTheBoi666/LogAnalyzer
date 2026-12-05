@@ -1,0 +1,103 @@
+{
+  "purpose": "Independent-model-calibration evaluation; no retraining",
+  "date_utc": "2026-12-05T15:58:08+00:00",
+  "dataset": "validation_fixtures\\test_conn.log",
+  "dataset_sha256": "8be5c07c250e2d7d47d8bcad5082144be28ea2cd1121f949be11765664086c3b",
+  "subnets": [
+    "192.0.2.0/24"
+  ],
+  "calibration_config": "validation_results\\iforest_v2_calibration.json",
+  "dataset_summary": {
+    "valid_events": 10041,
+    "invalid_rows": 0,
+    "host_outbound_windows": 120,
+    "network_windows": 120
+  },
+  "by_profile": {
+    "host-outbound": {
+      "eligible_windows": 120,
+      "raw_alerts": 120,
+      "calibrated_alerts": 120,
+      "raw_rate": 1.0,
+      "calibrated_rate": 1.0,
+      "threshold": 0.024602449292584778,
+      "skipped_windows": 0
+    },
+    "network": {
+      "eligible_windows": 120,
+      "raw_alerts": 86,
+      "calibrated_alerts": 68,
+      "raw_rate": 0.7166666666666667,
+      "calibrated_rate": 0.5666666666666667,
+      "threshold": 0.02066674588006372,
+      "skipped_windows": 0
+    }
+  },
+  "interpretation": "Rates are flagged-window ratios, not FPR without labels. Do not select thresholds on this evaluated dataset.",
+  "labeled_metrics": {
+    "host-outbound": {
+      "raw": {
+        "TP": 8,
+        "FP": 112,
+        "FN": 0,
+        "TN": 0,
+        "precision": 0.06666666666666667,
+        "recall": 1.0,
+        "f1": 0.125,
+        "false_positive_rate": 1.0,
+        "specificity": 0.0,
+        "accuracy": 0.06666666666666667,
+        "labeled_windows": 120,
+        "positive_windows": 8,
+        "negative_windows": 112
+      },
+      "calibrated": {
+        "TP": 8,
+        "FP": 112,
+        "FN": 0,
+        "TN": 0,
+        "precision": 0.06666666666666667,
+        "recall": 1.0,
+        "f1": 0.125,
+        "false_positive_rate": 1.0,
+        "specificity": 0.0,
+        "accuracy": 0.06666666666666667,
+        "labeled_windows": 120,
+        "positive_windows": 8,
+        "negative_windows": 112
+      }
+    },
+    "network": {
+      "raw": {
+        "TP": 8,
+        "FP": 78,
+        "FN": 0,
+        "TN": 34,
+        "precision": 0.09302325581395349,
+        "recall": 1.0,
+        "f1": 0.1702127659574468,
+        "false_positive_rate": 0.6964285714285714,
+        "specificity": 0.30357142857142855,
+        "accuracy": 0.35,
+        "labeled_windows": 120,
+        "positive_windows": 8,
+        "negative_windows": 112
+      },
+      "calibrated": {
+        "TP": 8,
+        "FP": 60,
+        "FN": 0,
+        "TN": 52,
+        "precision": 0.11764705882352941,
+        "recall": 1.0,
+        "f1": 0.21052631578947367,
+        "false_positive_rate": 0.5357142857142857,
+        "specificity": 0.4642857142857143,
+        "accuracy": 0.5,
+        "labeled_windows": 120,
+        "positive_windows": 8,
+        "negative_windows": 112
+      }
+    }
+  }
+}

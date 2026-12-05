@@ -1,0 +1,2205 @@
+{
+  "by_profile": {
+    "host-outbound": {
+      "scores": [
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:35:00+00:00",
+          "window_end": "2026-12-02T16:36:00+00:00",
+          "anomaly_score": 0.15062992871987368,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 119,
+            "unique_dst_ips": 57,
+            "unique_dst_ports": 7,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:36:00+00:00",
+          "window_end": "2026-12-02T16:37:00+00:00",
+          "anomaly_score": -0.11078817798814833,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:37:00+00:00",
+          "window_end": "2026-12-02T16:38:00+00:00",
+          "anomaly_score": -0.0020818117010050763,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 8,
+            "unique_dst_ips": 6,
+            "unique_dst_ports": 5,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:39:00+00:00",
+          "window_end": "2026-12-02T16:40:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:40:00+00:00",
+          "window_end": "2026-12-02T16:41:00+00:00",
+          "anomaly_score": -0.15405059241148594,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:41:00+00:00",
+          "window_end": "2026-12-02T16:42:00+00:00",
+          "anomaly_score": -0.1889826230008952,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 8,
+            "unique_dst_ips": 7,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:42:00+00:00",
+          "window_end": "2026-12-02T16:43:00+00:00",
+          "anomaly_score": -0.1069316932890183,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:43:00+00:00",
+          "window_end": "2026-12-02T16:44:00+00:00",
+          "anomaly_score": -0.09754565252163627,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 5,
+            "unique_dst_ips": 4,
+            "unique_dst_ports": 4,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:44:00+00:00",
+          "window_end": "2026-12-02T16:45:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:45:00+00:00",
+          "window_end": "2026-12-02T16:46:00+00:00",
+          "anomaly_score": -0.10139413078449522,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:46:00+00:00",
+          "window_end": "2026-12-02T16:47:00+00:00",
+          "anomaly_score": -0.1069316932890183,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:47:00+00:00",
+          "window_end": "2026-12-02T16:48:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:49:00+00:00",
+          "window_end": "2026-12-02T16:50:00+00:00",
+          "anomaly_score": 0.002685489185523582,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 7,
+            "unique_dst_ips": 5,
+            "unique_dst_ports": 5,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:50:00+00:00",
+          "window_end": "2026-12-02T16:51:00+00:00",
+          "anomaly_score": -0.1448695708480463,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 6,
+            "unique_dst_ips": 3,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:51:00+00:00",
+          "window_end": "2026-12-02T16:52:00+00:00",
+          "anomaly_score": -0.10922583829181803,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 3,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:52:00+00:00",
+          "window_end": "2026-12-02T16:53:00+00:00",
+          "anomaly_score": -0.12304355936419292,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:53:00+00:00",
+          "window_end": "2026-12-02T16:54:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:55:00+00:00",
+          "window_end": "2026-12-02T16:56:00+00:00",
+          "anomaly_score": -0.1069316932890183,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:56:00+00:00",
+          "window_end": "2026-12-02T16:57:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:57:00+00:00",
+          "window_end": "2026-12-02T16:58:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:58:00+00:00",
+          "window_end": "2026-12-02T16:59:00+00:00",
+          "anomaly_score": -0.15279042394829007,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 7,
+            "unique_dst_ips": 4,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T16:59:00+00:00",
+          "window_end": "2026-12-02T17:00:00+00:00",
+          "anomaly_score": -0.10139413078449522,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:01:00+00:00",
+          "window_end": "2026-12-02T17:02:00+00:00",
+          "anomaly_score": -0.09754565252163627,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 5,
+            "unique_dst_ips": 4,
+            "unique_dst_ports": 4,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:02:00+00:00",
+          "window_end": "2026-12-02T17:03:00+00:00",
+          "anomaly_score": 0.024394076896200878,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:03:00+00:00",
+          "window_end": "2026-12-02T17:04:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:04:00+00:00",
+          "window_end": "2026-12-02T17:05:00+00:00",
+          "anomaly_score": -0.15405059241148594,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:05:00+00:00",
+          "window_end": "2026-12-02T17:06:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:07:00+00:00",
+          "window_end": "2026-12-02T17:08:00+00:00",
+          "anomaly_score": -0.1069316932890183,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:08:00+00:00",
+          "window_end": "2026-12-02T17:09:00+00:00",
+          "anomaly_score": -0.10139413078449522,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:09:00+00:00",
+          "window_end": "2026-12-02T17:10:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:11:00+00:00",
+          "window_end": "2026-12-02T17:12:00+00:00",
+          "anomaly_score": -0.15621474834558707,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 12,
+            "unique_dst_ips": 8,
+            "unique_dst_ports": 4,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:12:00+00:00",
+          "window_end": "2026-12-02T17:13:00+00:00",
+          "anomaly_score": -0.10139413078449522,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:13:00+00:00",
+          "window_end": "2026-12-02T17:14:00+00:00",
+          "anomaly_score": -0.1189760057715894,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 3,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:14:00+00:00",
+          "window_end": "2026-12-02T17:15:00+00:00",
+          "anomaly_score": 0.032221663588728355,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 6,
+            "unique_dst_ips": 4,
+            "unique_dst_ports": 4,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:15:00+00:00",
+          "window_end": "2026-12-02T17:16:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:16:00+00:00",
+          "window_end": "2026-12-02T17:17:00+00:00",
+          "anomaly_score": -0.15405059241148594,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:17:00+00:00",
+          "window_end": "2026-12-02T17:18:00+00:00",
+          "anomaly_score": -0.10139413078449522,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:19:00+00:00",
+          "window_end": "2026-12-02T17:20:00+00:00",
+          "anomaly_score": -0.10922583829181803,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 3,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:20:00+00:00",
+          "window_end": "2026-12-02T17:21:00+00:00",
+          "anomaly_score": -0.1069316932890183,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:21:00+00:00",
+          "window_end": "2026-12-02T17:22:00+00:00",
+          "anomaly_score": -0.10922583829181803,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 3,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:22:00+00:00",
+          "window_end": "2026-12-02T17:23:00+00:00",
+          "anomaly_score": -0.10139413078449522,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:23:00+00:00",
+          "window_end": "2026-12-02T17:24:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:24:00+00:00",
+          "window_end": "2026-12-02T17:25:00+00:00",
+          "anomaly_score": -0.10139413078449522,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:25:00+00:00",
+          "window_end": "2026-12-02T17:26:00+00:00",
+          "anomaly_score": -0.1069316932890183,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:26:00+00:00",
+          "window_end": "2026-12-02T17:27:00+00:00",
+          "anomaly_score": 0.02649673441931555,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:27:00+00:00",
+          "window_end": "2026-12-02T17:28:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:28:00+00:00",
+          "window_end": "2026-12-02T17:29:00+00:00",
+          "anomaly_score": -0.15405059241148594,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:29:00+00:00",
+          "window_end": "2026-12-02T17:30:00+00:00",
+          "anomaly_score": -0.10139413078449522,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:31:00+00:00",
+          "window_end": "2026-12-02T17:32:00+00:00",
+          "anomaly_score": -0.09754565252163627,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 5,
+            "unique_dst_ips": 4,
+            "unique_dst_ports": 4,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:32:00+00:00",
+          "window_end": "2026-12-02T17:33:00+00:00",
+          "anomaly_score": -0.10139413078449522,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:33:00+00:00",
+          "window_end": "2026-12-02T17:34:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:34:00+00:00",
+          "window_end": "2026-12-02T17:35:00+00:00",
+          "anomaly_score": -0.1069316932890183,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:35:00+00:00",
+          "window_end": "2026-12-02T17:36:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:37:00+00:00",
+          "window_end": "2026-12-02T17:38:00+00:00",
+          "anomaly_score": -0.10139413078449522,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:38:00+00:00",
+          "window_end": "2026-12-02T17:39:00+00:00",
+          "anomaly_score": 0.024394076896200878,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:39:00+00:00",
+          "window_end": "2026-12-02T17:40:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:40:00+00:00",
+          "window_end": "2026-12-02T17:41:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:41:00+00:00",
+          "window_end": "2026-12-02T17:42:00+00:00",
+          "anomaly_score": -0.13816142095243605,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 9,
+            "unique_dst_ips": 8,
+            "unique_dst_ports": 4,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:42:00+00:00",
+          "window_end": "2026-12-02T17:43:00+00:00",
+          "anomaly_score": -0.1069316932890183,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:43:00+00:00",
+          "window_end": "2026-12-02T17:44:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:44:00+00:00",
+          "window_end": "2026-12-02T17:45:00+00:00",
+          "anomaly_score": -0.14596259660780192,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 6,
+            "unique_dst_ips": 6,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:45:00+00:00",
+          "window_end": "2026-12-02T17:46:00+00:00",
+          "anomaly_score": 0.02649673441931555,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:46:00+00:00",
+          "window_end": "2026-12-02T17:47:00+00:00",
+          "anomaly_score": -0.15405059241148594,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:47:00+00:00",
+          "window_end": "2026-12-02T17:48:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:49:00+00:00",
+          "window_end": "2026-12-02T17:50:00+00:00",
+          "anomaly_score": -0.1069316932890183,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:50:00+00:00",
+          "window_end": "2026-12-02T17:51:00+00:00",
+          "anomaly_score": 0.02649673441931555,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:51:00+00:00",
+          "window_end": "2026-12-02T17:52:00+00:00",
+          "anomaly_score": -0.13529233893168302,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 4,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:52:00+00:00",
+          "window_end": "2026-12-02T17:53:00+00:00",
+          "anomaly_score": -0.1069316932890183,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:53:00+00:00",
+          "window_end": "2026-12-02T17:54:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:55:00+00:00",
+          "window_end": "2026-12-02T17:56:00+00:00",
+          "anomaly_score": 0.024394076896200878,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:56:00+00:00",
+          "window_end": "2026-12-02T17:57:00+00:00",
+          "anomaly_score": -0.1905732146173354,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:57:00+00:00",
+          "window_end": "2026-12-02T17:58:00+00:00",
+          "anomaly_score": -0.1264315194840422,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 6,
+            "unique_dst_ips": 3,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "host",
+          "host_ip": "192.168.0.20",
+          "traffic_direction": "outbound",
+          "window_start": "2026-12-02T17:58:00+00:00",
+          "window_end": "2026-12-02T17:59:00+00:00",
+          "anomaly_score": -0.13958461727484744,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 3,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        }
+      ],
+      "skipped_windows": 0
+    },
+    "network": {
+      "scores": [
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:35:00+00:00",
+          "window_end": "2026-12-02T16:36:00+00:00",
+          "anomaly_score": 0.12159351031409749,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 120,
+            "unique_dst_ips": 58,
+            "unique_dst_ports": 8,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:36:00+00:00",
+          "window_end": "2026-12-02T16:37:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:37:00+00:00",
+          "window_end": "2026-12-02T16:38:00+00:00",
+          "anomaly_score": -0.07160103823312791,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 8,
+            "unique_dst_ips": 6,
+            "unique_dst_ports": 5,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:39:00+00:00",
+          "window_end": "2026-12-02T16:40:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:40:00+00:00",
+          "window_end": "2026-12-02T16:41:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:41:00+00:00",
+          "window_end": "2026-12-02T16:42:00+00:00",
+          "anomaly_score": -0.17639707314217024,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 9,
+            "unique_dst_ips": 8,
+            "unique_dst_ports": 4,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:42:00+00:00",
+          "window_end": "2026-12-02T16:43:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:43:00+00:00",
+          "window_end": "2026-12-02T16:44:00+00:00",
+          "anomaly_score": -0.10561834140705684,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 6,
+            "unique_dst_ips": 5,
+            "unique_dst_ports": 5,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:44:00+00:00",
+          "window_end": "2026-12-02T16:45:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:45:00+00:00",
+          "window_end": "2026-12-02T16:46:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:46:00+00:00",
+          "window_end": "2026-12-02T16:47:00+00:00",
+          "anomaly_score": -0.09603550246827175,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 3,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:47:00+00:00",
+          "window_end": "2026-12-02T16:48:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:49:00+00:00",
+          "window_end": "2026-12-02T16:50:00+00:00",
+          "anomaly_score": -0.052101082519666386,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 8,
+            "unique_dst_ips": 6,
+            "unique_dst_ports": 6,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:50:00+00:00",
+          "window_end": "2026-12-02T16:51:00+00:00",
+          "anomaly_score": -0.060343659876623934,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 6,
+            "unique_dst_ips": 3,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:51:00+00:00",
+          "window_end": "2026-12-02T16:52:00+00:00",
+          "anomaly_score": -0.1079802831146196,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 4,
+            "unique_dst_ports": 4,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:52:00+00:00",
+          "window_end": "2026-12-02T16:53:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:53:00+00:00",
+          "window_end": "2026-12-02T16:54:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:55:00+00:00",
+          "window_end": "2026-12-02T16:56:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:56:00+00:00",
+          "window_end": "2026-12-02T16:57:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:57:00+00:00",
+          "window_end": "2026-12-02T16:58:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:58:00+00:00",
+          "window_end": "2026-12-02T16:59:00+00:00",
+          "anomaly_score": -0.12880972628022375,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 7,
+            "unique_dst_ips": 4,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T16:59:00+00:00",
+          "window_end": "2026-12-02T17:00:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:01:00+00:00",
+          "window_end": "2026-12-02T17:02:00+00:00",
+          "anomaly_score": -0.10561834140705684,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 6,
+            "unique_dst_ips": 5,
+            "unique_dst_ports": 5,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:02:00+00:00",
+          "window_end": "2026-12-02T17:03:00+00:00",
+          "anomaly_score": -0.02890163415935365,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:03:00+00:00",
+          "window_end": "2026-12-02T17:04:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:04:00+00:00",
+          "window_end": "2026-12-02T17:05:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:05:00+00:00",
+          "window_end": "2026-12-02T17:06:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:07:00+00:00",
+          "window_end": "2026-12-02T17:08:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:08:00+00:00",
+          "window_end": "2026-12-02T17:09:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:09:00+00:00",
+          "window_end": "2026-12-02T17:10:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:11:00+00:00",
+          "window_end": "2026-12-02T17:12:00+00:00",
+          "anomaly_score": -0.15420043042951298,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 13,
+            "unique_dst_ips": 9,
+            "unique_dst_ports": 5,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:12:00+00:00",
+          "window_end": "2026-12-02T17:13:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:13:00+00:00",
+          "window_end": "2026-12-02T17:14:00+00:00",
+          "anomaly_score": -0.09603550246827175,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 3,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:14:00+00:00",
+          "window_end": "2026-12-02T17:15:00+00:00",
+          "anomaly_score": -0.03745467286517201,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 6,
+            "unique_dst_ips": 4,
+            "unique_dst_ports": 4,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:15:00+00:00",
+          "window_end": "2026-12-02T17:16:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:16:00+00:00",
+          "window_end": "2026-12-02T17:17:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:17:00+00:00",
+          "window_end": "2026-12-02T17:18:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:19:00+00:00",
+          "window_end": "2026-12-02T17:20:00+00:00",
+          "anomaly_score": -0.09603550246827175,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 3,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:20:00+00:00",
+          "window_end": "2026-12-02T17:21:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:21:00+00:00",
+          "window_end": "2026-12-02T17:22:00+00:00",
+          "anomaly_score": -0.1079802831146196,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 4,
+            "unique_dst_ports": 4,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:22:00+00:00",
+          "window_end": "2026-12-02T17:23:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:23:00+00:00",
+          "window_end": "2026-12-02T17:24:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:24:00+00:00",
+          "window_end": "2026-12-02T17:25:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:25:00+00:00",
+          "window_end": "2026-12-02T17:26:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:26:00+00:00",
+          "window_end": "2026-12-02T17:27:00+00:00",
+          "anomaly_score": -0.01788119727736248,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 3,
+            "unique_dst_ports": 4,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:27:00+00:00",
+          "window_end": "2026-12-02T17:28:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:28:00+00:00",
+          "window_end": "2026-12-02T17:29:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:29:00+00:00",
+          "window_end": "2026-12-02T17:30:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:31:00+00:00",
+          "window_end": "2026-12-02T17:32:00+00:00",
+          "anomaly_score": -0.10561834140705684,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 6,
+            "unique_dst_ips": 5,
+            "unique_dst_ports": 5,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:32:00+00:00",
+          "window_end": "2026-12-02T17:33:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:33:00+00:00",
+          "window_end": "2026-12-02T17:34:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:34:00+00:00",
+          "window_end": "2026-12-02T17:35:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:35:00+00:00",
+          "window_end": "2026-12-02T17:36:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:37:00+00:00",
+          "window_end": "2026-12-02T17:38:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:38:00+00:00",
+          "window_end": "2026-12-02T17:39:00+00:00",
+          "anomaly_score": -0.02890163415935365,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:39:00+00:00",
+          "window_end": "2026-12-02T17:40:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:40:00+00:00",
+          "window_end": "2026-12-02T17:41:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:41:00+00:00",
+          "window_end": "2026-12-02T17:42:00+00:00",
+          "anomaly_score": -0.13782574845644552,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 10,
+            "unique_dst_ips": 9,
+            "unique_dst_ports": 5,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:42:00+00:00",
+          "window_end": "2026-12-02T17:43:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:43:00+00:00",
+          "window_end": "2026-12-02T17:44:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:44:00+00:00",
+          "window_end": "2026-12-02T17:45:00+00:00",
+          "anomaly_score": -0.09586086488567036,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 6,
+            "unique_dst_ips": 6,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:45:00+00:00",
+          "window_end": "2026-12-02T17:46:00+00:00",
+          "anomaly_score": -0.02890163415935365,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:46:00+00:00",
+          "window_end": "2026-12-02T17:47:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:47:00+00:00",
+          "window_end": "2026-12-02T17:48:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:49:00+00:00",
+          "window_end": "2026-12-02T17:50:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:50:00+00:00",
+          "window_end": "2026-12-02T17:51:00+00:00",
+          "anomaly_score": -0.02890163415935365,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:51:00+00:00",
+          "window_end": "2026-12-02T17:52:00+00:00",
+          "anomaly_score": -0.13380420596335535,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 5,
+            "unique_dst_ips": 5,
+            "unique_dst_ports": 4,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:52:00+00:00",
+          "window_end": "2026-12-02T17:53:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 3,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:53:00+00:00",
+          "window_end": "2026-12-02T17:54:00+00:00",
+          "anomaly_score": 0.03253099624237632,
+          "raw_anomaly": true,
+          "features_used": {
+            "connection_count": 1,
+            "unique_dst_ips": 1,
+            "unique_dst_ports": 1,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:55:00+00:00",
+          "window_end": "2026-12-02T17:56:00+00:00",
+          "anomaly_score": -0.02890163415935365,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 2
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:56:00+00:00",
+          "window_end": "2026-12-02T17:57:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 2,
+            "unique_dst_ips": 2,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:57:00+00:00",
+          "window_end": "2026-12-02T17:58:00+00:00",
+          "anomaly_score": -0.10109926600986607,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 6,
+            "unique_dst_ips": 3,
+            "unique_dst_ports": 3,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        },
+        {
+          "analysis_scope": "network",
+          "host_ip": null,
+          "traffic_direction": "both",
+          "window_start": "2026-12-02T17:58:00+00:00",
+          "window_end": "2026-12-02T17:59:00+00:00",
+          "anomaly_score": -0.06339713452857021,
+          "raw_anomaly": false,
+          "features_used": {
+            "connection_count": 4,
+            "unique_dst_ips": 3,
+            "unique_dst_ports": 2,
+            "max_unique_ports_single_dst_ip": 1
+          }
+        }
+      ],
+      "skipped_windows": 0
+    }
+  },
+  "source": "sample_logs\\new_sessions\\otherHome_04\\conn.log"
+}
