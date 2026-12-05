@@ -4,6 +4,8 @@ import json
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from backend.app.analysis.features.extended_features import ExtendedWindowStats
+
 # Importiamo il parser sviluppato precedentemente.
 # Questo componente ci restituisce già eventi
 # validati e normalizzati.
@@ -148,6 +150,7 @@ def extract_connection_features(
                 # Associa a ogni coppia (IP origine, IP destinazione)
                 # l'insieme delle porte differenti contattate.
                 "_ports_by_pair": {},
+                "_extended": ExtendedWindowStats(),
                 "connection_count": 0,
                 # Conta quanti eventi della finestra contengono
                 # effettivamente una porta di destinazione.
@@ -183,6 +186,9 @@ def extract_connection_features(
         # Ogni record rappresenta una connessione
         # registrata da Zeek.
         current["connection_count"] += 1
+
+        # Statistiche aggiuntive, mantenendo gli accumulatori legacy.
+        current["_extended"].observe(event, timestamp)
 
        
         # ------------------------------------------------
@@ -460,6 +466,9 @@ def extract_connection_features(
             "max_pair_dst_ip": max_pair_dst_ip
         }
 
+        # Aggiungiamo soltanto nuovi campi: v1 e v2 mantengono le
+        # quattro feature originali e lo stesso ordine del vettore.
+        features.update(current["_extended"].finalize(features))
         results.append(features)
 
     return results
