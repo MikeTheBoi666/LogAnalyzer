@@ -29,10 +29,6 @@ app = FastAPI(title="Log Analyzer API", version="0.3.0")
 # Nel container Docker corrisponde a /app/models; in locale a backend/models
 MODEL_DIR = Path(__file__).resolve().parents[1] / "models"
 
-# Limite massimo dimensione file caricato (default 25 MB, configurabile via env)
-MAX_UPLOAD_SIZE_MB = int(os.environ.get("MAX_UPLOAD_SIZE_MB", "25"))
-MAX_UPLOAD_SIZE_BYTES = MAX_UPLOAD_SIZE_MB * 1024 * 1024
-
 RULE_LABELS = {
     "possible_port_scan": "Possibile Port Scan",
     "high_connection_volume": "Volume di connessioni elevato",
@@ -137,7 +133,7 @@ def _parse_and_validate_subnets(raw_subnets: str) -> list[str]:
     return validated
 
 
-def _format_hybrid_events(hybrid_events: list[dict]) -> list[dict]:
+def _format_hybrid_events(hybrid_events: list[dict], filename: str) -> list[dict]:
     """Adatta gli eventi ibridi mantenendo i campi legacy della UI e tutte le evidenze."""
     formatted = []
 
@@ -186,9 +182,8 @@ def _format_hybrid_events(hybrid_events: list[dict]) -> list[dict]:
                 reasons.append(reason_text)
         motivo = "\n".join(reasons) if reasons else "Anomalia rilevata nella finestra temporale."
 
-        # Chiave deterministica basata sul contenuto dell'evento (indipendente dal nome file)
         raw_key = (
-            f"{scope}|{host_ip or 'network'}|{direction}|"
+            f"{filename}|{scope}|{host_ip or 'network'}|{direction}|"
             f"{window_start}|{window_end}|{','.join(sorted(rule_ids))}|"
             f"{','.join(sorted(detection_methods))}"
         )
@@ -253,10 +248,8 @@ def health():
 def info():
     return {
         "project": "Log Analyzer",
-        "version": "0.3.0",
         "scope": "multi-host and network-level traffic analysis",
         "detection_engine": "hybrid (behavioral rules + dual isolation forest models)",
-        "max_upload_mb": MAX_UPLOAD_SIZE_MB,
     }
 
 
@@ -271,22 +264,7 @@ async def analyze_log_file(
 
     parsed_subnets = _parse_and_validate_subnets(local_subnets)
 
-    # Lettura a chunk con controllo dimensione massima lato server
-    chunks: list[bytes] = []
-    total_bytes = 0
-    while True:
-        chunk = await file.read(1024 * 1024)
-        if not chunk:
-            break
-        total_bytes += len(chunk)
-        if total_bytes > MAX_UPLOAD_SIZE_BYTES:
-            raise HTTPException(
-                status_code=413,
-                detail=f"File troppo grande: supera il limite massimo consentito di {MAX_UPLOAD_SIZE_MB} MB.",
-            )
-        chunks.append(chunk)
-
-    raw_bytes = b"".join(chunks)
+    raw_bytes = await file.read()
     if not raw_bytes:
         raise HTTPException(status_code=400, detail="Il file caricato è vuoto")
 
@@ -302,33 +280,27 @@ async def analyze_log_file(
             model_dir=MODEL_DIR,
         )
 
+        # Usa gli eventi già restituiti dal servizio se disponibili; fallback sicuro altrimenti
         raw_events = analysis.get("logs")
         if raw_events is None:
             raw_events, _ = parse_connection_log(tmp_path)
 
-        # ID deterministici basati sul contenuto (indipendenti dal nome file)
-        seen_counts: dict[str, int] = {}
         logs_with_id = []
-        for ev in raw_events:
+        for idx, ev in enumerate(raw_events, start=1):
             row = dict(ev)
             conn_state = ev.get("conn_state") or ev.get("connection_state")
             row["conn_state"] = conn_state
             row["connection_state"] = conn_state
-
-            fingerprint = (
-                f"{ev.get('uid') or ''}|{ev.get('timestamp')}|"
-                f"{ev.get('src_ip')}|{ev.get('src_port')}|"
-                f"{ev.get('dst_ip')}|{ev.get('dst_port')}|"
-                f"{ev.get('protocol')}|{ev.get('duration')}|"
-                f"{ev.get('bytes_sent')}|{ev.get('bytes_received')}|{conn_state or ''}"
+            row["id"] = (
+                f"{file.filename}-{idx}-{ev.get('timestamp')}-"
+                f"{ev.get('src_ip')}-{ev.get('dst_ip')}-{ev.get('dst_port')}"
             )
-            occ = seen_counts.get(fingerprint, 0) + 1
-            seen_counts[fingerprint] = occ
-            digest = hashlib.sha1(f"{fingerprint}|#{occ}".encode("utf-8")).hexdigest()[:16]
-            row["id"] = f"log-{digest}"
             logs_with_id.append(row)
 
-        formatted_alerts = _format_hybrid_events(analysis.get("alerts", []))
+        formatted_alerts = _format_hybrid_events(
+            analysis.get("alerts", []),
+            filename=file.filename,
+        )
 
         service_summary = analysis.get("summary", {})
         ml_stats = analysis.get("ml_statistics", {})
@@ -360,10 +332,10 @@ async def analyze_log_file(
             "alerts": formatted_alerts,
             "summary": summary,
         }
-    except FileNotFoundError:
+    except FileNotFoundError as exc:
         raise HTTPException(
-            status_code=503,
-            detail="Modello Isolation Forest richiesto non disponibile nel servizio.",
+            status_code=500,
+            detail=f"Artefatto modello non trovato nel container: {exc}",
         )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
@@ -446,8 +418,8 @@ def get_saved_history():
                         alerts.append(base_alert)
 
         return {"logs": logs, "alerts": alerts}
-    except (psycopg.Error, KeyError):
-        raise HTTPException(status_code=503, detail="Database non disponibile durante la lettura dello storico.")
+    except (psycopg.Error, KeyError) as exc:
+        raise HTTPException(status_code=503, detail=f"Errore lettura database: {exc}")
 
 
 @app.post("/api/logs")
@@ -523,5 +495,5 @@ def save_selected_logs(payload: SaveLogsPayload):
             "logs": history["logs"],
             "alerts": history["alerts"],
         }
-    except (psycopg.Error, KeyError):
-        raise HTTPException(status_code=503, detail="Database non disponibile durante il salvataggio.")
+    except (psycopg.Error, KeyError) as exc:
+        raise HTTPException(status_code=503, detail=f"Errore salvataggio database: {exc}")
