@@ -45,16 +45,21 @@ export default function App() {
   }, [])
 
   async function handleFileSelected(file) {
+    // Pulisce immediatamente i risultati della sessione precedente
+    setFileName(file.name)
+    setAnalysisError('')
+    setAnalysisSummary(null)
+    setLogs([])
+    setAlerts([])
+    setSelectedIds([])
+    setSaveMessage('')
+
     if (!localSubnets.trim()) {
       setAnalysisError('Inserisci almeno una subnet locale valida prima di caricare il file (es. 192.168.1.0/24).')
       return
     }
 
-    setFileName(file.name)
     setIsAnalyzing(true)
-    setAnalysisError('')
-    setAnalysisSummary(null)
-    setSaveMessage('')
 
     const formData = new FormData()
     formData.append('file', file)
@@ -82,6 +87,7 @@ export default function App() {
       setLogs([])
       setAlerts([])
       setSelectedIds([])
+      setAnalysisSummary(null)
       setAnalysisError(err.message || 'Errore di comunicazione con il backend')
     } finally {
       setIsAnalyzing(false)
@@ -131,7 +137,7 @@ export default function App() {
       if (data.inserted_logs === 0) {
         setSaveMessage('I record selezionati sono già presenti nel database.')
       } else {
-        setSaveMessage(`Salvati ${data.inserted_logs} nuovi record su PostgreSQL.`)
+        setSaveMessage(`Salvati ${data.inserted_logs} nuovi record (e gli avvisi ibridi rilevati) su PostgreSQL.`)
       }
     } catch (err) {
       setSaveMessage(`Errore: ${err.message}`)

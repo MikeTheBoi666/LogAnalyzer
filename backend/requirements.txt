@@ -1,6 +1,7 @@
-fastapi
+﻿fastapi
 uvicorn[standard]
 psycopg[binary]
 python-multipart
 joblib
 scikit-learn==1.7.2
+httpx

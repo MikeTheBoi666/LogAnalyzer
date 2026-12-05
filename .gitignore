@@ -25,3 +25,6 @@ Thumbs.db
 *.log
 logs/
 datasets/
+
+# Output locali di validazione
+validation_results/
