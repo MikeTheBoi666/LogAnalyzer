@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import FileUpload from './components/FileUpload'
 import AlertsList from './components/AlertsList'
 import LogsTable from './components/LogsTable'
@@ -24,6 +24,10 @@ export default function App() {
   const [savedLogs, setSavedLogs] = useState([])
   const [savedAlerts, setSavedAlerts] = useState([])
 
+  // Controllo richieste concorrenti per evitare sovrascritture da risposte tardive
+  const activeRequestIdRef = useRef(0)
+  const abortControllerRef = useRef(null)
+
   useEffect(() => {
     fetch('/api/health')
       .then((response) => {
@@ -42,9 +46,21 @@ export default function App() {
         }
       })
       .catch(() => setStatus('API o database non disponibili: avvia Docker Compose'))
+
+    return () => {
+      if (abortControllerRef.current) {
+        abortControllerRef.current.abort()
+      }
+    }
   }, [])
 
   async function handleFileSelected(file) {
+    const requestId = ++activeRequestIdRef.current
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+      abortControllerRef.current = null
+    }
+
     // Pulisce immediatamente i risultati della sessione precedente
     setFileName(file.name)
     setAnalysisError('')
@@ -55,10 +71,13 @@ export default function App() {
     setSaveMessage('')
 
     if (!localSubnets.trim()) {
+      setIsAnalyzing(false)
       setAnalysisError('Inserisci almeno una subnet locale valida prima di caricare il file (es. 192.168.1.0/24).')
       return
     }
 
+    const controller = new AbortController()
+    abortControllerRef.current = controller
     setIsAnalyzing(true)
 
     const formData = new FormData()
@@ -69,9 +88,12 @@ export default function App() {
       const response = await fetch('/api/analyze', {
         method: 'POST',
         body: formData,
+        signal: controller.signal,
       })
 
       const data = await response.json()
+      if (requestId !== activeRequestIdRef.current) return
+
       if (!response.ok) {
         throw new Error(data.detail || 'Errore durante l’analisi del file')
       }
@@ -84,13 +106,19 @@ export default function App() {
       setAnalysisSummary(data.summary || null)
       setSelectedIds(nuoviLog.map((riga) => riga.id))
     } catch (err) {
+      if (err?.name === 'AbortError' || requestId !== activeRequestIdRef.current) {
+        return
+      }
       setLogs([])
       setAlerts([])
       setSelectedIds([])
       setAnalysisSummary(null)
       setAnalysisError(err.message || 'Errore di comunicazione con il backend')
     } finally {
-      setIsAnalyzing(false)
+      if (requestId === activeRequestIdRef.current) {
+        setIsAnalyzing(false)
+        abortControllerRef.current = null
+      }
     }
   }
 
@@ -111,6 +139,7 @@ export default function App() {
   }
 
   async function salvaSelezionati() {
+    if (isAnalyzing) return
     const logScelti = logs.filter((riga) => selectedIds.includes(riga.id))
     if (logScelti.length === 0) return
 
@@ -191,7 +220,7 @@ export default function App() {
           {fileName && (
             <p>
               File selezionato: <strong>{fileName}</strong>
-              {isAnalyzing && ' · Analisi multi-host e ML in corso...'}
+              {isAnalyzing && ' · Conversione/analisi multi-host e ML in corso...'}
             </p>
           )}
 
@@ -221,7 +250,7 @@ export default function App() {
               )}
               <br />
               <small>
-                Nota ambito: l'analisi ispeziona il traffico visibile nel file Zeek pertinente alle subnet dichiarate.
+                Nota ambito: l'analisi ispeziona il traffico visibile nel file Zeek o nella cattura Wireshark pertinente alle subnet dichiarate.
               </small>
             </div>
           )}
@@ -240,7 +269,7 @@ export default function App() {
               <button
                 type="button"
                 className="upload-btn"
-                disabled={selectedIds.length === 0}
+                disabled={selectedIds.length === 0 || isAnalyzing}
                 onClick={salvaSelezionati}
               >
                 Salva log selezionati ({selectedIds.length})

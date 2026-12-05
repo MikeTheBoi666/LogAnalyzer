@@ -19,13 +19,15 @@ elif str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 import app.main as main_module  # noqa: E402
+from app.pcap_converter import ZeekUnavailableError  # noqa: E402
 
 
 class _FakeCursor:
     """Cursore in-memory che simula le query SQL di saved_logs e saved_alerts."""
 
-    def __init__(self, store: dict):
+    def __init__(self, store: dict, conn: "_FakeConnection | None" = None):
         self.store = store
+        self.conn = conn
         self._results = []
         self.rowcount = 0
 
@@ -43,12 +45,18 @@ class _FakeCursor:
         if sql == "SELECT 1":
             self._results = [(1,)]
         elif sql.startswith("INSERT INTO saved_logs"):
+            if self.conn is not None:
+                self.conn.committed = False
             log_key = params[0]
             if log_key not in self.store["logs_by_key"]:
                 self.store["log_seq"] += 1
                 self.store["logs_by_key"][log_key] = (self.store["log_seq"], params)
                 self.rowcount = 1
         elif sql.startswith("INSERT INTO saved_alerts"):
+            if self.conn is not None:
+                self.conn.committed = False
+            if self.store.get("fail_on_alert_insert"):
+                raise psycopg.OperationalError("simulated DB failure during alert insert")
             alert_key = params[0]
             details_dict = json.loads(params[7]) if params[7] else None
             if alert_key not in self.store["alerts_by_key"]:
@@ -100,6 +108,7 @@ class _FakeConnection:
     def __init__(self, store: dict):
         self.store = store
         self.committed = False
+        self.rolled_back = False
 
     def __enter__(self):
         return self
@@ -108,10 +117,13 @@ class _FakeConnection:
         return False
 
     def cursor(self):
-        return _FakeCursor(self.store)
+        return _FakeCursor(self.store, self)
 
     def commit(self):
         self.committed = True
+
+    def rollback(self):
+        self.rolled_back = True
 
 
 def _build_sample_zeek_jsonl() -> bytes:
@@ -171,10 +183,12 @@ class TestApiIntegration(unittest.TestCase):
             "logs_by_key": {},
             "alerts_by_key": {},
         }
+        self.last_connection = None
         self.client = TestClient(main_module.app)
 
     def _fake_connect(self):
-        return _FakeConnection(self.db_store)
+        self.last_connection = _FakeConnection(self.db_store)
+        return self.last_connection
 
     def test_a_health_endpoint_ok_and_db_unavailable(self):
         with patch.object(main_module, "_get_db_connection", side_effect=self._fake_connect):
@@ -200,7 +214,7 @@ class TestApiIntegration(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
 
-        # Contratto risposta (P0.1 C)
+        # Contratto risposta
         self.assertIn("logs", body)
         self.assertIn("alerts", body)
         self.assertIn("summary", body)
@@ -211,7 +225,7 @@ class TestApiIntegration(unittest.TestCase):
         self.assertIn("host-outbound", body["summary"]["ml_statistics"])
         self.assertIn("network", body["summary"]["ml_statistics"])
 
-        # Evento ibrido con due evidenze e campi legacy UI (P0.1 D)
+        # Evento ibrido con due evidenze e campi legacy UI
         hybrid_alerts = [a for a in body["alerts"] if a.get("detected_by_both")]
         self.assertGreaterEqual(len(hybrid_alerts), 2)
         sample_hybrid = hybrid_alerts[0]
@@ -306,6 +320,7 @@ class TestApiIntegration(unittest.TestCase):
             data={"local_subnets": "192.168.1.0/24"},
         ).json()
         self.assertEqual(first_run["logs"][0]["id"], second_run["logs"][0]["id"])
+        self.assertEqual(first_run["alerts"][0]["id"], second_run["alerts"][0]["id"])
 
         with patch.object(main_module, "_get_db_connection", side_effect=self._fake_connect):
             # Salvataggio selettivo dei primi 3 log + alert ibridi
@@ -343,6 +358,106 @@ class TestApiIntegration(unittest.TestCase):
             hybrid_saved = [a for a in history["alerts"] if a.get("detected_by_both")]
             self.assertGreaterEqual(len(hybrid_saved), 2)
             self.assertEqual(len(hybrid_saved[0]["evidence"]), 2)
+            self.assertEqual(
+                hybrid_saved[0]["dataset_sha256"],
+                first_run["summary"]["dataset_sha256"],
+            )
+
+    def test_i_alert_key_distinguishes_different_datasets_and_model_versions(self):
+        sample_event = [
+            {
+                "analysis_scope": "host",
+                "host_ip": "192.168.1.10",
+                "traffic_direction": "outbound",
+                "window_start": "2026-12-01T10:00:00+00:00",
+                "window_end": "2026-12-01T10:01:00+00:00",
+                "detected_by_both": False,
+                "detection_methods": ["isolation_forest"],
+                "rule_ids": [],
+                "max_anomaly_score": 0.12,
+                "evidence": [{"reason": "Anomalia ML", "model_version": "v1"}],
+            }
+        ]
+        sample_event_v2 = [
+            {
+                **sample_event[0],
+                "evidence": [{"reason": "Anomalia ML", "model_version": "v2"}],
+            }
+        ]
+
+        a_ds1_v1 = main_module._format_hybrid_events(sample_event, dataset_sha256="aaaa1111bbbb2222")[0]
+        a_ds2_v1 = main_module._format_hybrid_events(sample_event, dataset_sha256="cccc3333dddd4444")[0]
+        a_ds1_v2 = main_module._format_hybrid_events(sample_event_v2, dataset_sha256="aaaa1111bbbb2222")[0]
+
+        self.assertNotEqual(a_ds1_v1["id"], a_ds2_v1["id"])
+        self.assertNotEqual(a_ds1_v1["id"], a_ds1_v2["id"])
+        self.assertEqual(a_ds1_v2["model_versions"], ["v2"])
+
+    def test_j_save_logs_executes_rollback_on_db_error(self):
+        self.db_store["fail_on_alert_insert"] = True
+        with patch.object(main_module, "_get_db_connection", side_effect=self._fake_connect):
+            res = self.client.post(
+                "/api/logs",
+                json={
+                    "logs": [
+                        {
+                            "id": "log-rollback-1",
+                            "timestamp": "2026-12-01T10:00:01+00:00",
+                            "src_ip": "192.168.1.10",
+                            "dst_ip": "8.8.8.8",
+                            "dst_port": 443,
+                            "protocol": "tcp",
+                            "conn_state": "SF",
+                        }
+                    ],
+                    "alerts": [{"id": "hyb-host-err", "tipo": "Test", "finestra": "w", "motivo": "m"}],
+                },
+            )
+            self.assertEqual(res.status_code, 503)
+            self.assertIsNotNone(self.last_connection)
+            self.assertTrue(self.last_connection.rolled_back)
+            self.assertFalse(self.last_connection.committed)
+
+    def test_k_pcap_upload_conversion_and_error_handling(self):
+        zeek_bytes = _build_sample_zeek_jsonl()
+        fake_pcapng = b"\x0a\x0d\x0d\x0a" + b"\x00" * 64
+
+        def _fake_zeek_convert(pcap_path: Path, output_path: Path) -> int:
+            output_path.write_bytes(zeek_bytes)
+            return 130
+
+        # 1) Conversione PCAPNG riuscita -> 200 OK
+        with patch.object(main_module, "convert_pcap_to_zeek_jsonl", side_effect=_fake_zeek_convert):
+            res_ok = self.client.post(
+                "/api/analyze",
+                files={"file": ("capture.pcapng", io.BytesIO(fake_pcapng), "application/octet-stream")},
+                data={"local_subnets": "192.168.1.0/24"},
+            )
+            self.assertEqual(res_ok.status_code, 200, res_ok.text)
+            body = res_ok.json()
+            self.assertEqual(body["summary"]["input_format"], "pcap")
+            self.assertEqual(len(body["logs"]), 130)
+
+        # 2) Header PCAP non valido -> 422 Unprocessable Entity
+        res_bad = self.client.post(
+            "/api/analyze",
+            files={"file": ("corrupt.pcap", io.BytesIO(b"not-a-pcap-file"), "application/octet-stream")},
+            data={"local_subnets": "192.168.1.0/24"},
+        )
+        self.assertEqual(res_bad.status_code, 422)
+
+        # 3) Zeek CLI non disponibile -> 503 Service Unavailable
+        with patch.object(
+            main_module,
+            "convert_pcap_to_zeek_jsonl",
+            side_effect=ZeekUnavailableError("Convertitore Zeek non disponibile"),
+        ):
+            res_no_zeek = self.client.post(
+                "/api/analyze",
+                files={"file": ("capture.pcap", io.BytesIO(fake_pcapng), "application/octet-stream")},
+                data={"local_subnets": "192.168.1.0/24"},
+            )
+            self.assertEqual(res_no_zeek.status_code, 503)
 
 
 if __name__ == "__main__":

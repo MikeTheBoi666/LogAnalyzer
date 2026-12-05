@@ -1,5 +1,18 @@
 import { useState } from 'react'
 
+function isValidPcapMagic(bytes) {
+  if (bytes.length < 4) return false
+  const magic =
+    ((bytes[0] << 24) | (bytes[1] << 16) | (bytes[2] << 8) | bytes[3]) >>> 0
+  return (
+    magic === 0xa1b2c3d4 ||
+    magic === 0xd4c3b2a1 ||
+    magic === 0xa1b23c4d ||
+    magic === 0x4d3cb2a1 ||
+    magic === 0x0a0d0d0a
+  )
+}
+
 export default function FileUpload({ localSubnets, onSubnetsChange, onFileSelected }) {
   const [isDragging, setIsDragging] = useState(false)
   const [error, setError] = useState('')
@@ -13,10 +26,11 @@ export default function FileUpload({ localSubnets, onSubnetsChange, onFileSelect
     }
 
     const nome = file.name.toLowerCase()
-    const formatoValido = nome.endsWith('.log') || nome.endsWith('.json')
+    const isZeekJson = nome.endsWith('.log') || nome.endsWith('.json')
+    const isPcap = nome.endsWith('.pcap') || nome.endsWith('.pcapng')
 
-    if (!formatoValido) {
-      setError('Formato non valido. Carica solo file .log o .json in formato Zeek JSON Lines.')
+    if (!isZeekJson && !isPcap) {
+      setError('Formato non valido. Carica file Zeek (.log, .json) oppure catture Wireshark (.pcap, .pcapng).')
       return
     }
 
@@ -25,7 +39,18 @@ export default function FileUpload({ localSubnets, onSubnetsChange, onFileSelect
       return
     }
 
-    // Legge solo i primi 64 KB per validare il formato senza saturare la memoria su file grandi
+    if (isPcap) {
+      const headerBuffer = await file.slice(0, 4).arrayBuffer()
+      const headerBytes = new Uint8Array(headerBuffer)
+      if (!isValidPcapMagic(headerBytes)) {
+        setError('Il file selezionato non è una cattura PCAP o PCAPNG Wireshark valida.')
+        return
+      }
+      setError('')
+      onFileSelected(file)
+      return
+    }
+
     const anteprima = await file.slice(0, 65536).text()
     const righeCampione = anteprima
       .split('\n')
@@ -37,13 +62,11 @@ export default function FileUpload({ localSubnets, onSubnetsChange, onFileSelect
       return
     }
 
-    // Rifiuta esplicitamente formato tabellare Zeek (#fields) o array JSON ([...])
     if (righeCampione[0].startsWith('#') || righeCampione[0].startsWith('[')) {
       setError('Formato non supportato: è richiesto Zeek JSON Lines (un oggetto JSON {...} per ogni riga).')
       return
     }
 
-    // Controlla le prime righe complete (escludendo l'ultima se troncata dal taglio a 64 KB)
     const righeDaVerificare =
       file.size > 65536 && righeCampione.length > 1
         ? righeCampione.slice(0, -1)
@@ -103,13 +126,15 @@ export default function FileUpload({ localSubnets, onSubnetsChange, onFileSelect
         onDragLeave={() => setIsDragging(false)}
         onDrop={handleDrop}
       >
-        <p>Trascina qui il file Zeek JSON Lines (es. <code>conn.log</code>) oppure</p>
+        <p>
+          Trascina qui un file Zeek JSON Lines (<code>conn.log</code>) oppure una cattura Wireshark (<code>.pcap</code>, <code>.pcapng</code>)
+        </p>
 
         <label className="upload-btn">
           Scegli file
           <input
             type="file"
-            accept=".log,.json"
+            accept=".log,.json,.pcap,.pcapng"
             hidden
             onChange={(e) => {
               validaECarica(e.target.files[0])

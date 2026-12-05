@@ -1,4 +1,5 @@
 """API principale di Log Analyzer: analisi multi-host/network e persistenza su PostgreSQL."""
+import asyncio
 import hashlib
 import ipaddress
 import json
@@ -17,21 +18,31 @@ import app as _app_pkg
 
 if "backend" not in sys.modules:
     _backend_pkg = types.ModuleType("backend")
+    _backend_pkg.__path__ = [str(Path(__file__).resolve().parents[1])]
     _backend_pkg.app = _app_pkg
     sys.modules["backend"] = _backend_pkg
     sys.modules["backend.app"] = _app_pkg
 
 from app.analysis.analysis_service import analyze_network_log
 from app.analysis.parsers.connection_parser import parse_connection_log
+from app.pcap_converter import (
+    ZeekUnavailableError,
+    convert_pcap_to_zeek_jsonl,
+    is_pcap_filename,
+)
 
 app = FastAPI(title="Log Analyzer API", version="0.3.0")
 
 # Nel container Docker corrisponde a /app/models; in locale a backend/models
 MODEL_DIR = Path(__file__).resolve().parents[1] / "models"
 
-# Limite massimo dimensione file caricato (default 25 MB, configurabile via env)
-MAX_UPLOAD_SIZE_MB = int(os.environ.get("MAX_UPLOAD_SIZE_MB", "25"))
+# Limite massimo dimensione file caricato (default 150 MB per supportare PCAP/PCAPNG)
+MAX_UPLOAD_SIZE_MB = int(os.environ.get("MAX_UPLOAD_SIZE_MB", "150"))
 MAX_UPLOAD_SIZE_BYTES = MAX_UPLOAD_SIZE_MB * 1024 * 1024
+
+# Limite massimo di conversioni/analisi concorrenti per proteggere CPU e RAM
+MAX_CONCURRENT_ANALYSES = int(os.environ.get("MAX_CONCURRENT_ANALYSES", "2"))
+_ANALYSIS_SEMAPHORE = asyncio.Semaphore(MAX_CONCURRENT_ANALYSES)
 
 RULE_LABELS = {
     "possible_port_scan": "Possibile Port Scan",
@@ -137,8 +148,11 @@ def _parse_and_validate_subnets(raw_subnets: str) -> list[str]:
     return validated
 
 
-def _format_hybrid_events(hybrid_events: list[dict]) -> list[dict]:
-    """Adatta gli eventi ibridi mantenendo i campi legacy della UI e tutte le evidenze."""
+def _format_hybrid_events(
+    hybrid_events: list[dict],
+    dataset_sha256: str = "",
+) -> list[dict]:
+    """Adatta gli eventi ibridi mantenendo i campi legacy della UI e la provenienza."""
     formatted = []
 
     for event in hybrid_events:
@@ -152,6 +166,14 @@ def _format_hybrid_events(hybrid_events: list[dict]) -> list[dict]:
         detection_methods = list(event.get("detection_methods") or [])
         rule_ids = list(event.get("rule_ids") or [])
         evidence = list(event.get("evidence") or [])
+
+        model_versions = sorted(
+            {
+                str(item.get("model_version"))
+                for item in evidence
+                if item.get("model_version")
+            }
+        )
 
         raw_score = event.get("max_anomaly_score")
         anomaly_score = round(float(raw_score), 4) if raw_score is not None else None
@@ -186,11 +208,11 @@ def _format_hybrid_events(hybrid_events: list[dict]) -> list[dict]:
                 reasons.append(reason_text)
         motivo = "\n".join(reasons) if reasons else "Anomalia rilevata nella finestra temporale."
 
-        # Chiave deterministica basata sul contenuto dell'evento (indipendente dal nome file)
+        # Chiave deterministica: indipendente dal nome file, ma distingue dataset e versioni ML
         raw_key = (
-            f"{scope}|{host_ip or 'network'}|{direction}|"
+            f"{dataset_sha256}|{scope}|{host_ip or 'network'}|{direction}|"
             f"{window_start}|{window_end}|{','.join(sorted(rule_ids))}|"
-            f"{','.join(sorted(detection_methods))}"
+            f"{','.join(sorted(detection_methods))}|{','.join(model_versions)}"
         )
         digest = hashlib.sha1(raw_key.encode("utf-8")).hexdigest()[:12]
         alert_id = f"hyb-{scope}-{digest}"
@@ -205,7 +227,7 @@ def _format_hybrid_events(hybrid_events: list[dict]) -> list[dict]:
                 "ip": ip_label,
                 "anomaly_score": anomaly_score,
                 "motivo": motivo,
-                # Campi estesi Hybrid Detection
+                # Campi estesi Hybrid Detection e provenienza
                 "type": event.get("type", "hybrid_event"),
                 "priority": priority,
                 "analysis_scope": scope,
@@ -216,6 +238,8 @@ def _format_hybrid_events(hybrid_events: list[dict]) -> list[dict]:
                 "detected_by_both": detected_by_both,
                 "rule_ids": rule_ids,
                 "detection_methods": detection_methods,
+                "model_versions": model_versions,
+                "dataset_sha256": dataset_sha256,
                 "alert_count": int(event.get("alert_count", len(evidence))),
                 "max_anomaly_score": anomaly_score,
                 "evidence": evidence,
@@ -223,6 +247,33 @@ def _format_hybrid_events(hybrid_events: list[dict]) -> list[dict]:
         )
 
     return formatted
+
+
+def _run_conversion_and_analysis(
+    input_path: Path,
+    filename: str,
+    parsed_subnets: list[str],
+    converted_log_path: Path | None,
+) -> tuple[dict, list[dict]]:
+    """Esegue in thread separato l'eventuale conversione Zeek e la pipeline di analisi."""
+    if is_pcap_filename(filename):
+        assert converted_log_path is not None
+        convert_pcap_to_zeek_jsonl(input_path, converted_log_path)
+        analysis_input_path = converted_log_path
+    else:
+        analysis_input_path = input_path
+
+    analysis = analyze_network_log(
+        file_path=analysis_input_path,
+        local_subnets=parsed_subnets,
+        model_dir=MODEL_DIR,
+    )
+
+    raw_events = analysis.get("logs")
+    if raw_events is None:
+        raw_events, _ = parse_connection_log(analysis_input_path)
+
+    return analysis, raw_events
 
 
 @app.on_event("startup")
@@ -256,6 +307,7 @@ def info():
         "version": "0.3.0",
         "scope": "multi-host and network-level traffic analysis",
         "detection_engine": "hybrid (behavioral rules + dual isolation forest models)",
+        "supported_formats": [".log", ".json", ".pcap", ".pcapng"],
         "max_upload_mb": MAX_UPLOAD_SIZE_MB,
     }
 
@@ -265,7 +317,7 @@ async def analyze_log_file(
     file: UploadFile = File(...),
     local_subnets: str = Form(""),
 ):
-    """Riceve un file Zeek JSON Lines e le subnet locali, eseguendo l'analisi multi-host."""
+    """Riceve un file Zeek JSON Lines o PCAP/PCAPNG e le subnet locali, eseguendo l'analisi."""
     if not file.filename:
         raise HTTPException(status_code=400, detail="Nessun file ricevuto")
 
@@ -290,21 +342,31 @@ async def analyze_log_file(
     if not raw_bytes:
         raise HTTPException(status_code=400, detail="Il file caricato è vuoto")
 
+    dataset_sha256 = hashlib.sha256(raw_bytes).hexdigest()[:16]
+    is_pcap = is_pcap_filename(file.filename)
+
     tmp_path = None
+    converted_log_path = None
     try:
-        with tempfile.NamedTemporaryFile(mode="wb", delete=False, suffix=".log") as tmp:
+        suffix = Path(file.filename).suffix.lower() or ".log"
+        with tempfile.NamedTemporaryFile(mode="wb", delete=False, suffix=suffix) as tmp:
             tmp.write(raw_bytes)
             tmp_path = Path(tmp.name)
 
-        analysis = analyze_network_log(
-            file_path=tmp_path,
-            local_subnets=parsed_subnets,
-            model_dir=MODEL_DIR,
-        )
+        if is_pcap:
+            with tempfile.NamedTemporaryFile(
+                mode="wb", delete=False, suffix=".conn.log"
+            ) as converted_tmp:
+                converted_log_path = Path(converted_tmp.name)
 
-        raw_events = analysis.get("logs")
-        if raw_events is None:
-            raw_events, _ = parse_connection_log(tmp_path)
+        async with _ANALYSIS_SEMAPHORE:
+            analysis, raw_events = await asyncio.to_thread(
+                _run_conversion_and_analysis,
+                tmp_path,
+                file.filename,
+                parsed_subnets,
+                converted_log_path,
+            )
 
         # ID deterministici basati sul contenuto (indipendenti dal nome file)
         seen_counts: dict[str, int] = {}
@@ -328,7 +390,10 @@ async def analyze_log_file(
             row["id"] = f"log-{digest}"
             logs_with_id.append(row)
 
-        formatted_alerts = _format_hybrid_events(analysis.get("alerts", []))
+        formatted_alerts = _format_hybrid_events(
+            analysis.get("alerts", []),
+            dataset_sha256=dataset_sha256,
+        )
 
         service_summary = analysis.get("summary", {})
         ml_stats = analysis.get("ml_statistics", {})
@@ -340,7 +405,9 @@ async def analyze_log_file(
             "time_windows": service_summary.get("network_windows", 0),
             "ml_status": "attivo (host-outbound + network)",
             "sources_detected": ["connection"],
-            # Nuove metriche multi-host / hybrid
+            # Nuove metriche multi-host / hybrid e provenienza
+            "dataset_sha256": dataset_sha256,
+            "input_format": "pcap" if is_pcap else "zeek_jsonl",
             "network_windows": service_summary.get("network_windows", 0),
             "host_windows": service_summary.get("host_windows", 0),
             "host_outbound_windows": service_summary.get("host_outbound_windows", 0),
@@ -360,6 +427,8 @@ async def analyze_log_file(
             "alerts": formatted_alerts,
             "summary": summary,
         }
+    except ZeekUnavailableError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
     except FileNotFoundError:
         raise HTTPException(
             status_code=503,
@@ -377,6 +446,8 @@ async def analyze_log_file(
     finally:
         if tmp_path and tmp_path.exists():
             tmp_path.unlink(missing_ok=True)
+        if converted_log_path and converted_log_path.exists():
+            converted_log_path.unlink(missing_ok=True)
 
 
 @app.get("/api/logs")
@@ -457,65 +528,69 @@ def save_selected_logs(payload: SaveLogsPayload):
         inserted_logs = 0
         with _get_db_connection() as conn:
             _ensure_tables(conn)
-            with conn.cursor() as cur:
-                for item in payload.logs:
-                    log_key = str(
-                        item.get("id")
-                        or f"{item.get('timestamp')}-{item.get('src_ip')}-{item.get('dst_ip')}-{item.get('dst_port')}"
-                    )
-                    conn_state = item.get("connection_state") or item.get("conn_state")
-                    cur.execute(
-                        """
-                        INSERT INTO saved_logs (
-                            log_key, timestamp, source_type, src_ip, dst_ip, dst_port,
-                            protocol, duration, bytes_sent, bytes_received, connection_state
+            try:
+                with conn.cursor() as cur:
+                    for item in payload.logs:
+                        log_key = str(
+                            item.get("id")
+                            or f"{item.get('timestamp')}-{item.get('src_ip')}-{item.get('dst_ip')}-{item.get('dst_port')}"
                         )
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
-                        ON CONFLICT (log_key) DO NOTHING
-                        """,
-                        (
-                            log_key,
-                            item.get("timestamp"),
-                            item.get("source_type", "connection"),
-                            item.get("src_ip"),
-                            item.get("dst_ip"),
-                            item.get("dst_port"),
-                            item.get("protocol"),
-                            item.get("duration"),
-                            item.get("bytes_sent"),
-                            item.get("bytes_received"),
-                            conn_state,
-                        ),
-                    )
-                    inserted_logs += cur.rowcount
+                        conn_state = item.get("connection_state") or item.get("conn_state")
+                        cur.execute(
+                            """
+                            INSERT INTO saved_logs (
+                                log_key, timestamp, source_type, src_ip, dst_ip, dst_port,
+                                protocol, duration, bytes_sent, bytes_received, connection_state
+                            )
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
+                            ON CONFLICT (log_key) DO NOTHING
+                            """,
+                            (
+                                log_key,
+                                item.get("timestamp"),
+                                item.get("source_type", "connection"),
+                                item.get("src_ip"),
+                                item.get("dst_ip"),
+                                item.get("dst_port"),
+                                item.get("protocol"),
+                                item.get("duration"),
+                                item.get("bytes_sent"),
+                                item.get("bytes_received"),
+                                conn_state,
+                            ),
+                        )
+                        inserted_logs += cur.rowcount
 
-                for alert in payload.alerts:
-                    alert_key = str(
-                        alert.get("id")
-                        or f"{alert.get('tipo')}-{alert.get('finestra')}-{alert.get('ip')}"
-                    )
-                    details_json = json.dumps(alert)
-                    cur.execute(
-                        """
-                        INSERT INTO saved_alerts (
-                            alert_key, tipo, detection_method, finestra, ip, anomaly_score, motivo, details
+                    for alert in payload.alerts:
+                        alert_key = str(
+                            alert.get("id")
+                            or f"{alert.get('tipo')}-{alert.get('finestra')}-{alert.get('ip')}"
                         )
-                        VALUES (%s, %s, %s, %s, %s, %s, %s, %s::jsonb)
-                        ON CONFLICT (alert_key) DO UPDATE
-                        SET details = COALESCE(saved_alerts.details, EXCLUDED.details)
-                        """,
-                        (
-                            alert_key,
-                            alert.get("tipo"),
-                            alert.get("detection_method"),
-                            alert.get("finestra"),
-                            alert.get("ip"),
-                            alert.get("anomaly_score"),
-                            alert.get("motivo"),
-                            details_json,
-                        ),
-                    )
-            conn.commit()
+                        details_json = json.dumps(alert)
+                        cur.execute(
+                            """
+                            INSERT INTO saved_alerts (
+                                alert_key, tipo, detection_method, finestra, ip, anomaly_score, motivo, details
+                            )
+                            VALUES (%s, %s, %s, %s, %s, %s, %s, %s::jsonb)
+                            ON CONFLICT (alert_key) DO UPDATE
+                            SET details = COALESCE(saved_alerts.details, EXCLUDED.details)
+                            """,
+                            (
+                                alert_key,
+                                alert.get("tipo"),
+                                alert.get("detection_method"),
+                                alert.get("finestra"),
+                                alert.get("ip"),
+                                alert.get("anomaly_score"),
+                                alert.get("motivo"),
+                                details_json,
+                            ),
+                        )
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
 
         history = get_saved_history()
         return {
