@@ -14,6 +14,12 @@ risultati: restituisce un dizionario Python.
 """
 
 from pathlib import Path
+import os
+
+from backend.app.analysis.detection.isolation_forest_v3 import (
+    load_calibration, load_calibrated_model, detect_v3_anomalies
+)
+from backend.app.analysis.detection.experimental_rules import detect_br004
 
 from backend.app.analysis.parsers.connection_parser import (
     parse_connection_log
@@ -40,7 +46,10 @@ from backend.app.analysis.detection.hybrid import (
 def analyze_network_log(
     file_path,
     local_subnets,
-    model_dir="backend/models"
+    model_dir="backend/models",
+    *,
+    ml_mode=None,
+    enable_br004=None
 ):
     """
     Analizza un conn.log utilizzando entrambi i modelli ML.
@@ -66,6 +75,19 @@ def analyze_network_log(
 
     log_path = Path(file_path)
     models_path = Path(model_dir)
+
+    # Opt-in: preserve the existing API and default model selection.
+    if ml_mode is None:
+        ml_mode = os.getenv("LOG_ANALYZER_ML_MODE", "v1")
+    if ml_mode not in ("v1", "v3"):
+        raise ValueError("LOG_ANALYZER_ML_MODE must be v1 or v3")
+    if enable_br004 is None:
+        setting = os.getenv("LOG_ANALYZER_BR004", "0")
+        if setting not in ("0", "1"):
+            raise ValueError("LOG_ANALYZER_BR004 must be 0 or 1")
+        enable_br004 = setting == "1"
+    if type(enable_br004) is not bool:
+        raise ValueError("enable_br004 must be a boolean")
 
     # Verifichiamo che il file sia disponibile.
     if not log_path.is_file():
@@ -150,53 +172,63 @@ def analyze_network_log(
     # STEP 4 - MACHINE LEARNING DETECTION
     # ------------------------------------------------
 
+    calibration = load_calibration(models_path) if ml_mode == "v3" else None
+
     for profile, windows, model_path in model_profiles:
 
-        # Impediamo che un modello mancante
-        # venga ignorato silenziosamente.
-        if not model_path.is_file():
-            raise FileNotFoundError(
-                f"Required model not found: {model_path}"
+        if ml_mode == "v3":
+            # Caricamento dei due artefatti selezionati, anche se un profilo è vuoto.
+            # Nessun fallback silenzioso: un errore di configurazione deve emergere.
+            bundle, threshold, digest, version = load_calibrated_model(
+                models_path, profile, calibration
             )
-
-        # Carichiamo esclusivamente modelli
-        # prodotti e considerati attendibili.
-        # joblib non va utilizzato con file
-        # provenienti da sorgenti sconosciute.
-        bundle = load_model(model_path)
-
-        # Controlliamo che il modello sia stato
-        # addestrato per il profilo richiesto.
-        #
-        # Questa proprietà era stata aggiunta
-        # durante il training in network_pipeline.py.
-        if bundle.get("analysis_scope") != profile:
-            raise ValueError(
-                f"Wrong model scope for {model_path}: "
-                f"expected {profile}"
-            )
-
-        if windows:
-
-            # Utilizziamo il detector già sviluppato.
-            # Non riaddestriamo il modello.
-            result = detect_ml_anomalies(
-                windows,
-                bundle
-            )
-
+            result = detect_v3_anomalies(windows, bundle, threshold, digest, version)
         else:
+            # Impediamo che un modello mancante
+            # venga ignorato silenziosamente.
+            if not model_path.is_file():
+                raise FileNotFoundError(
+                    f"Required model not found: {model_path}"
+                )
 
-            # Se il profilo non presenta finestre,
-            # restituiamo un risultato vuoto.
+            # Carichiamo esclusivamente modelli
+            # prodotti e considerati attendibili.
+            # joblib non va utilizzato con file
+            # provenienti da sorgenti sconosciute.
+            bundle = load_model(model_path)
+
+            # Controlliamo che il modello sia stato
+            # addestrato per il profilo richiesto.
             #
-            # Evitiamo di richiamare scikit-learn
-            # con una matrice di input vuota.
-            result = {
-                "alerts": [],
-                "analyzed_windows": 0,
-                "skipped_windows": []
-            }
+            # Questa proprietà era stata aggiunta
+            # durante il training in network_pipeline.py.
+            if bundle.get("analysis_scope") != profile:
+                raise ValueError(
+                    f"Wrong model scope for {model_path}: "
+                    f"expected {profile}"
+                )
+
+            if windows:
+
+                # Utilizziamo il detector già sviluppato.
+                # Non riaddestriamo il modello.
+                result = detect_ml_anomalies(
+                    windows,
+                    bundle
+                )
+
+            else:
+
+                # Se il profilo non presenta finestre,
+                # restituiamo un risultato vuoto.
+                #
+                # Evitiamo di richiamare scikit-learn
+                # con una matrice di input vuota.
+                result = {
+                    "alerts": [],
+                    "analyzed_windows": 0,
+                    "skipped_windows": []
+                }
 
         # Uniamo gli alert ML dei due modelli.
         #
@@ -240,6 +272,10 @@ def analyze_network_log(
         network_behavioral_alerts
         + host_behavioral_alerts
     )
+
+    # BR-004 resta sperimentale; stessa logica e profili della valutazione offline.
+    if enable_br004:
+        all_behavioral_alerts.extend(detect_br004(network_windows + host_outbound_windows))
 
     # ------------------------------------------------
     # STEP 6 - HYBRID DETECTION

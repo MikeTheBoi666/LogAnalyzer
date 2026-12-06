@@ -1,0 +1,46 @@
+{
+  "schema": "iforest-v3-calibration-1",
+  "target_flagged_rate": 0.05,
+  "manifest_sha256": "7d378a3da5d22c0521b170b52ec994a61613a8ee51774b5575e6ba5cb5a75d1a",
+  "calibration_sessions": [
+    {
+      "id": "home_02",
+      "sha256": "a84fc46729feb872494443b9d96784e59dddda96629eaae7ffbb0315c22dd6b2",
+      "valid_events": 1090,
+      "subnets": [
+        "192.168.1.0/24"
+      ]
+    }
+  ],
+  "thresholds": {
+    "network/core": {
+      "model_sha256": "71301c1614b437c366b14134d66247fcc99248227a0809a38f4eb21dc1f6f15c",
+      "threshold": 0.004905954798652079,
+      "windows": 32,
+      "raw_flags": 2,
+      "calibrated_flags": 1
+    },
+    "network/extended": {
+      "model_sha256": "b4b1d6ece6ab6f4599bd35ece189f032043b64b838929edd52ffeb4d395a6737",
+      "threshold": 0.032849276380992,
+      "windows": 32,
+      "raw_flags": 3,
+      "calibrated_flags": 1
+    },
+    "host-outbound/core": {
+      "model_sha256": "394066bdc3a356d0520d18584ecc7350b80421a3fda69ee73e35246b9e4b87c2",
+      "threshold": -0.04164415780094888,
+      "windows": 81,
+      "raw_flags": 2,
+      "calibrated_flags": 4
+    },
+    "host-outbound/extended": {
+      "model_sha256": "efe37fdf1046043403f9ae1f2772e6d836d75bc6ba18af0cc795aeec0a822e9a",
+      "threshold": 0.023653435426287617,
+      "windows": 81,
+      "raw_flags": 21,
+      "calibrated_flags": 4
+    }
+  },
+  "note": "Unlabeled development calibration; observed flag rate is not verified FPR."
+}

@@ -17,7 +17,10 @@ services:
 
   backend:
     build: ./backend
+    restart: unless-stopped
     environment:
+      LOG_ANALYZER_ML_MODE: ${LOG_ANALYZER_ML_MODE:-v1}
+      LOG_ANALYZER_BR004: ${LOG_ANALYZER_BR004:-0}
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
     volumes:
       - ./backend/models:/app/models:ro
