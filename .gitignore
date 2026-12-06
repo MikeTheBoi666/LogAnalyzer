@@ -28,3 +28,6 @@ datasets/
 
 # Output locali di validazione
 validation_results/
+
+# Independent validation datasets
+sample_logs/independent_validation/
