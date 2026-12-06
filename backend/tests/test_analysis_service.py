@@ -50,6 +50,18 @@ class AnalysisServiceTests(unittest.TestCase):
 
     def setUp(self):
 
+                # Isola i test v1 dalla configurazione runtime.
+        env_patch = patch.dict(
+            "os.environ",
+            {
+                "LOG_ANALYZER_ML_MODE": "v1",
+                "LOG_ANALYZER_BR004": "0"
+            }
+        )
+
+        env_patch.start()
+        self.addCleanup(env_patch.stop)
+
         # Creiamo una directory temporanea.
         #
         # I test non devono modificare i veri
