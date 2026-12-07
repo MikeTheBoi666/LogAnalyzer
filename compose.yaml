@@ -18,6 +18,9 @@ services:
   backend:
     build: ./backend
     restart: unless-stopped
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
     environment:
       LOG_ANALYZER_ML_MODE: ${LOG_ANALYZER_ML_MODE:-v1}
       LOG_ANALYZER_BR004: ${LOG_ANALYZER_BR004:-0}
@@ -28,6 +31,7 @@ services:
       - ./backend/training:/app/training:ro
       - ./backend/validation:/app/validation:ro
       - ./validation_fixtures:/validation_fixtures:ro
+      - ./realtime_spool:/realtime_spool
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:

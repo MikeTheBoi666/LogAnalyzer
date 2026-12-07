@@ -1,4 +1,4 @@
-"""API principale di Log Analyzer: analisi multi-host/network e persistenza su PostgreSQL."""
+"""API principale di Log Analyzer: analisi batch/real-time multi-host e persistenza su PostgreSQL."""
 import asyncio
 import hashlib
 import ipaddress
@@ -10,7 +10,7 @@ import types
 from pathlib import Path
 
 import psycopg
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from pydantic import BaseModel
 
 # Compatibilità import per eseguire sia dentro Docker (/app) sia dalla root del repo
@@ -30,6 +30,7 @@ from app.pcap_converter import (
     convert_pcap_to_zeek_jsonl,
     is_pcap_filename,
 )
+from app.realtime_manager import RealtimeSessionManager
 
 app = FastAPI(title="Log Analyzer API", version="0.3.0")
 
@@ -49,6 +50,7 @@ RULE_LABELS = {
     "high_connection_volume": "Volume di connessioni elevato",
     "BR-001": "Possibile Port Scan",
     "BR-002": "Volume di connessioni elevato",
+    "BR-004": "Anomalia comportamentale estesa",
 }
 
 
@@ -208,7 +210,7 @@ def _format_hybrid_events(
                 reasons.append(reason_text)
         motivo = "\n".join(reasons) if reasons else "Anomalia rilevata nella finestra temporale."
 
-        # Chiave deterministica: indipendente dal nome file, ma distingue dataset e versioni ML
+        # Chiave deterministica: indipendente dal nome file, ma distingue dataset/sessioni e versioni ML
         raw_key = (
             f"{dataset_sha256}|{scope}|{host_ip or 'network'}|{direction}|"
             f"{window_start}|{window_end}|{','.join(sorted(rule_ids))}|"
@@ -247,6 +249,12 @@ def _format_hybrid_events(
         )
 
     return formatted
+
+
+_REALTIME_MANAGER = RealtimeSessionManager(
+    model_dir=MODEL_DIR,
+    formatter=_format_hybrid_events,
+)
 
 
 def _run_conversion_and_analysis(
@@ -309,6 +317,7 @@ def info():
         "detection_engine": "hybrid (behavioral rules + dual isolation forest models)",
         "supported_formats": [".log", ".json", ".pcap", ".pcapng"],
         "max_upload_mb": MAX_UPLOAD_SIZE_MB,
+        "realtime_modes": ["zeek_live", "spool_tail"],
     }
 
 
@@ -600,3 +609,80 @@ def save_selected_logs(payload: SaveLogsPayload):
         }
     except (psycopg.Error, KeyError):
         raise HTTPException(status_code=503, detail="Database non disponibile durante il salvataggio.")
+
+
+@app.get("/api/realtime/status")
+def get_realtime_status():
+    """Restituisce stato, metriche, finestre chiuse e alert ibridi della sessione real-time."""
+    return _REALTIME_MANAGER.get_status()
+
+
+@app.post("/api/realtime/start")
+async def start_realtime_monitoring(
+    mode: str = Form("zeek_live"),
+    local_subnets: str = Form(""),
+    interface: str = Form("eth0"),
+    spool_path: str = Form(""),
+    enable_br004: bool = Form(False),
+):
+    """Avvia una sessione di monitoraggio real-time (zeek_live o spool_tail)."""
+    parsed_subnets = _parse_and_validate_subnets(local_subnets)
+
+    try:
+        return await asyncio.to_thread(
+            _REALTIME_MANAGER.start_session,
+            mode=mode,
+            local_subnets=parsed_subnets,
+            interface=interface,
+            spool_path=spool_path.strip() or None,
+            enable_br004=enable_br004,
+        )
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=503,
+            detail="Modelli Isolation Forest v3 calibrati non disponibili nel servizio.",
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@app.post("/api/realtime/ingest")
+async def ingest_realtime_chunk(request: Request):
+    """Riceve righe Zeek JSON Lines inviate in tempo reale da un collector esterno."""
+    body = await request.body()
+    if not body:
+        return _REALTIME_MANAGER.get_status()
+    if len(body) > MAX_UPLOAD_SIZE_BYTES:
+        raise HTTPException(status_code=413, detail="Payload real-time troppo grande.")
+    try:
+        return _REALTIME_MANAGER.ingest_bytes(body)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+@app.post("/api/realtime/stop")
+async def stop_realtime_monitoring(flush: bool = True):
+    """Arresta la sessione real-time attiva e chiude eventuali finestre pendenti."""
+    return await asyncio.to_thread(_REALTIME_MANAGER.stop_session, flush)
+    
+@app.delete("/api/logs")
+def clear_saved_history():
+    """Elimina tutti i log e gli alert salvati nello storico su PostgreSQL."""
+    try:
+        with _get_db_connection() as conn:
+            _ensure_tables(conn)
+            try:
+                with conn.cursor() as cur:
+                    cur.execute("TRUNCATE TABLE saved_logs, saved_alerts RESTART IDENTITY")
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
+        return {"logs": [], "alerts": []}
+    except (psycopg.Error, KeyError):
+        raise HTTPException(
+            status_code=503,
+            detail="Database non disponibile durante l'eliminazione dello storico.",
+        )

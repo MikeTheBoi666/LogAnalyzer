@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import FileUpload from './components/FileUpload'
 import AlertsList from './components/AlertsList'
 import LogsTable from './components/LogsTable'
+import RealtimeMonitor from './components/RealtimeMonitor'
 
 export default function App() {
   const [status, setStatus] = useState('verifica in corso')
@@ -10,7 +11,7 @@ export default function App() {
   // Configurazione subnet locali monitorate (modificabile dall'utente)
   const [localSubnets, setLocalSubnets] = useState('192.168.1.0/24')
 
-  // Dati della sessione corrente
+  // Dati della sessione batch corrente
   const [fileName, setFileName] = useState('')
   const [isAnalyzing, setIsAnalyzing] = useState(false)
   const [analysisError, setAnalysisError] = useState('')
@@ -23,6 +24,8 @@ export default function App() {
   // Dati salvati su PostgreSQL
   const [savedLogs, setSavedLogs] = useState([])
   const [savedAlerts, setSavedAlerts] = useState([])
+  const [isDeletingHistory, setIsDeletingHistory] = useState(false)
+  const [historyMessage, setHistoryMessage] = useState('')
 
   // Controllo richieste concorrenti per evitare sovrascritture da risposte tardive
   const activeRequestIdRef = useRef(0)
@@ -144,6 +147,7 @@ export default function App() {
     if (logScelti.length === 0) return
 
     setSaveMessage('Salvataggio in corso...')
+    setHistoryMessage('')
 
     try {
       const response = await fetch('/api/logs', {
@@ -173,8 +177,36 @@ export default function App() {
     }
   }
 
+  async function eliminaStorico() {
+    if (isDeletingHistory) return
+    const conferma = window.confirm(
+      'Vuoi eliminare definitivamente tutti i log e gli alert salvati su PostgreSQL?'
+    )
+    if (!conferma) return
+
+    setIsDeletingHistory(true)
+    setHistoryMessage('Eliminazione storico su PostgreSQL in corso...')
+
+    try {
+      const response = await fetch('/api/logs', { method: 'DELETE' })
+      const data = await response.json()
+      if (!response.ok) {
+        throw new Error(data.detail || 'Errore durante l’eliminazione dello storico')
+      }
+
+      setSavedLogs(data.logs || [])
+      setSavedAlerts(data.alerts || [])
+      setHistoryMessage('Storico eliminato definitivamente da PostgreSQL.')
+    } catch (err) {
+      setHistoryMessage(`Errore: ${err.message}`)
+    } finally {
+      setIsDeletingHistory(false)
+    }
+  }
+
   const hostMlStats = analysisSummary?.ml_statistics?.['host-outbound']
   const netMlStats = analysisSummary?.ml_statistics?.network
+  const hasSavedHistory = savedLogs.length > 0 || savedAlerts.length > 0
 
   return (
     <main>
@@ -198,14 +230,21 @@ export default function App() {
 
         <button
           type="button"
-          className={activeTab === 'storico' ? 'tab active' : 'tab'}
-          onClick={() => setActiveTab('storico')}
+          className={activeTab === 'realtime' ? 'tab active' : 'tab'}
+          onClick={() => setActiveTab('realtime')}
         >
-          Storico salvati ({savedLogs.length})
+          Monitoraggio Real-Time
         </button>
 
-        <button type="button" className="tab" disabled>
-          Monitoraggio Real-Time (prossimo incremento)
+        <button
+          type="button"
+          className={activeTab === 'storico' ? 'tab active' : 'tab'}
+          onClick={() => {
+            setHistoryMessage('')
+            setActiveTab('storico')
+          }}
+        >
+          Storico salvati ({savedLogs.length})
         </button>
       </nav>
 
@@ -280,8 +319,34 @@ export default function App() {
         </>
       )}
 
+      {activeTab === 'realtime' && (
+        <RealtimeMonitor
+          localSubnets={localSubnets}
+          onSubnetsChange={setLocalSubnets}
+          onHistoryUpdated={(newLogs, newAlerts) => {
+            setSavedLogs(newLogs)
+            setSavedAlerts(newAlerts)
+            setHistoryMessage('')
+          }}
+        />
+      )}
+
       {activeTab === 'storico' && (
         <>
+          <div className="save-bar">
+            <button
+              type="button"
+              className="stop-btn"
+              disabled={!hasSavedHistory || isDeletingHistory}
+              onClick={eliminaStorico}
+            >
+              {isDeletingHistory
+                ? 'Eliminazione in corso...'
+                : `Elimina storico su PostgreSQL (${savedLogs.length} log · ${savedAlerts.length} alert)`}
+            </button>
+            {historyMessage && <span className="save-msg">{historyMessage}</span>}
+          </div>
+
           <AlertsList alerts={savedAlerts} />
           <LogsTable logs={savedLogs} title="Record salvati nel database PostgreSQL" />
         </>
