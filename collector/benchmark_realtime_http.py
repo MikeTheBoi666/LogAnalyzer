@@ -12,15 +12,11 @@ import time
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 
-if __package__:
-    from .api_auth import authenticated_headers
-else:
-    from api_auth import authenticated_headers
 import uuid
 
 
 def call(base, path, body=None, headers=None, timeout=30):
-    with urlopen(Request(base + path, data=body, headers=authenticated_headers(headers)), timeout=timeout) as response:
+    with urlopen(Request(base + path, data=body, headers=headers or {}), timeout=timeout) as response:
         return json.load(response)
 
 

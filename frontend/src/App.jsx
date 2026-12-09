@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { apiFetch } from './apiAuth.js'
+import { apiFetch } from './localApi.js'
 import FileUpload from './components/FileUpload'
 import AlertsList from './components/AlertsList'
 import LogsTable from './components/LogsTable'

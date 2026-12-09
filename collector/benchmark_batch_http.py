@@ -1,4 +1,4 @@
-"""Authenticated N02/N04 HTTP benchmark with a read-only history check."""
+"""Local N02/N04 HTTP benchmark with a read-only history check."""
 import argparse
 import json
 from pathlib import Path
@@ -39,7 +39,7 @@ def main():
     after = history_ids(base)
     results['history_unchanged'] = before == after
     results['pass'] = all(row['pass'] for row in results['N02']) and results['N04']['pass'] and results['history_unchanged']
-    results['note'] = 'Authenticated HTTP proxy; synthetic input; no concurrent history changes allowed; no save or delete performed. No rendering or persistence timing.'
+    results['note'] = 'Local HTTP proxy (no API authentication); synthetic input; no concurrent history changes allowed; no save or delete performed. No rendering or persistence timing.'
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(results, indent=2), encoding='utf-8')
     print(json.dumps(results, indent=2))

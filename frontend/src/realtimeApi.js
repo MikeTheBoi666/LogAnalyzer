@@ -1,4 +1,4 @@
-import { apiFetch } from './apiAuth.js'
+import { apiFetch } from './localApi.js'
 
 // Same-origin API: the existing Vite/Nginx proxy forwards /api to FastAPI.
 export async function requestJSON(url, options = {}, timeoutMs = 8000) {

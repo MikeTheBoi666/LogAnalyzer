@@ -3,7 +3,8 @@
 ## 1.0.0 — release candidate
 - Align Compose, example environment and dashboard BR-004 default with the evaluated v0.5.1 configuration.
 - Align API and frontend version metadata; preserve model artifacts, thresholds and detector algorithms.
-- Document installation, authentication, optional alert persistence, experimental results and limitations.
+- Document installation, optional alert persistence, experimental results and limitations.
+- Remove API-token login and middleware for the single-user local deployment. Keep loopback-only published ports, database credentials and real-time session checks. N05 API authentication is no longer satisfied.
 - Retain benchmark reports and reproducible validation scripts. Final tag pending regression and clean-install checks.
 
 ## 0.5.1

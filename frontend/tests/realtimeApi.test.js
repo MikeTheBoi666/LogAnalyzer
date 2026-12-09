@@ -30,12 +30,9 @@ test('external cancellation aborts pending request', async (t) => {
   await assert.rejects(result, { name: 'AbortError' })
 })
 
-test('adds local token without losing collector headers', async (t) => {
-  const { setApiToken } = await import('../src/apiAuth.js')
-  setApiToken('test-token')
-  t.after(() => setApiToken(''))
+test('preserves local collector headers without API credentials', async (t) => {
   t.mock.method(globalThis, 'fetch', async (_, opts) => {
-    assert.equal(opts.headers.get('X-API-Token'), 'test-token')
+    assert.equal(opts.headers.has('X-API-Token'), false)
     assert.equal(opts.headers.get('X-Local-Capture'), '1')
     return new Response('{"running":true}')
   })

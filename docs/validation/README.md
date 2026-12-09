@@ -2,15 +2,15 @@
 
 ## Scope and evidence
 
-The reports in `reports/` were collected on v0.5.0/v0.5.1 before the release-candidate packaging. They are historical evidence, not fresh measurements of v1.0.0. No raw private capture or API token is included. Hardware details and the exact installed dependency versions still need to be recorded by the group.
+The reports in `reports/` include v0.5.0/v0.5.1 experiments and authenticated release-candidate batch measurements (`batch_final.json`, `batch_locked.json`). They are historical evidence, not fresh measurements of the token-free release candidate. No raw private capture or API credential is included. Record hardware details and the tested dependency lockfiles.
 
 | Requirement | Evidence | Result / boundary |
 | --- | --- | --- |
 | N01 | `benchmark_n01_http_v051.json` | PASS: 50 events/s for 600 s; 30,000 processed, zero lost; 20/20 alerts within 5 s of nominal window closure; max 1.817 s, equivalent batch alert keys. Authenticated HTTP proxy; not physical capture, rendering or DB latency. |
-| N02 | `benchmark_n02_v050.json`, `benchmark_batch_http_v050.json` | PASS before authentication: 10,000 rows, 5 runs; Analysis Layer median 0.468484 s, HTTP median 1.124106 s, max 2.593575 s. No persistence or rendering. Repeat HTTP on final revision. |
+| N02 | `benchmark_n02_v050.json`, `benchmark_batch_http_v050.json` | PASS before authentication: 10,000 rows, 5 runs; Analysis Layer median 0.468484 s, HTTP median 1.124106 s, max 2.593575 s. No persistence or rendering. `batch_locked.json`: 5/5 pass, median 1.151 s, max 3.144 s with authentication; repeat after removal. |
 | N03 | `benchmark_n03_v050.json` | PASS: experimental GZIP adapter, 10,041 events, 14 hybrid alerts; byte-identical input, summary, alerts and ML statistics; no Analysis Layer change. Not registered as a supported API format; different schema not tested. |
-| N04 | `benchmark_batch_http_v050.json` | PASS before authentication: 9,500 valid and 500 malformed rows, processing completes. Repeat on final revision. |
-| N05 | `backend/tests/test_api_auth.py`, manual test reported by group | Missing/wrong token blocked, valid token accepted; restart persistence reported. Verify no automatic save and exact selected records on final revision. Local shared administrator token; not multi-user authorization or TLS. |
+| N04 | `benchmark_batch_http_v050.json` | PASS before authentication: 9,500 valid and 500 malformed rows, processing completes; also passed in `batch_locked.json`. Repeat after removal. |
+| N05 | `batch_locked.json`, Compose configuration, manual persistence check reported by group | PARTIAL: previous authenticated batch benchmark left history unchanged; restart persistence reported. Published ports remain loopback-only, but API authentication has been removed by design. Local clients can access and modify history. Original protected-endpoint criterion is not met. Verify exact selected records and absence of automatic saves on the final revision. |
 | N06 | Manual usability test reported passed by group | Criterion >=4/5 identify origin without assistance. Actual participant count of successes, times and anonymous observations not provided; record actual results before submission. |
 
 Regression tests reported on v0.5.1: 215 backend + 12 Windows collector + 6 frontend = 233. Preserve the actual test console log if available. Backend tests run with `LOG_ANALYZER_V3_CONFIG=baseline` for historical fixtures; real-time HTTP report verifies the development configuration.
@@ -32,7 +32,7 @@ Capture 8: network TP=748, FP=0, FN=624, TN=66; host-outbound across all local h
 
 ## Reproduction on Windows
 
-Use `.env` configured with `LOG_ANALYZER_ML_MODE=v3`, `LOG_ANALYZER_V3_CONFIG=development`, `LOG_ANALYZER_BR004=1` and a private token. Start Docker Compose. Stop active real-time sessions before benchmarking.
+Use `.env` configured with `LOG_ANALYZER_ML_MODE=v3`, `LOG_ANALYZER_V3_CONFIG=development`, `LOG_ANALYZER_BR004=1` and private database credentials. Start Docker Compose. Stop active real-time sessions before benchmarking.
 
 ```powershell
 python collector/benchmark_realtime_http.py --input validation_fixtures/test_conn.log --subnet 192.0.2.0/24 --duration-seconds 600 --via-frontend --output validation_results/n01_final.json
@@ -46,7 +46,7 @@ The batch HTTP script additionally verifies that reading and analyzing does not 
 
 ## Release checklist
 
-- Record exact dependency versions and Docker/Zeek version used for final testing. `pip freeze` and npm lockfile are not available in the review ZIP. Current requirements and frontend package ranges do not guarantee bit-for-bit reproducibility. Lock dependencies using the tested environment, then repeat builds and tests.
+- Record exact dependency versions and Docker/Zeek version used for final testing. Use the tested Python and npm lockfiles; repeat builds and tests. Base Docker images and system packages are not fully pinned.
 - Preserve actual N06 observations anonymously and document actual pass count.
-- Recheck 233 tests, authenticated batch and real-time benchmarks, selective storage, and manual Windows live capture on the final revision. Preserve test reports with version, environment and measurement boundary.
-- Review `git status`, ensure `.env` and private captures are excluded, then tag only after final tests pass. Never publish API token or private raw logs.
+- Recheck the remaining 229 tests (expected 211 backend, 12 Windows collector, 6 frontend), local batch and real-time benchmarks, selective storage, and manual Windows live capture on the final revision. Preserve test reports with version, environment and measurement boundary.
+- Review `git status`, ensure `.env` and private captures are excluded, then tag only after final tests pass. Never publish credentials or private raw logs.

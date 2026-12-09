@@ -70,7 +70,7 @@ LOG_ANALYZER_V3_CONFIG=development
 LOG_ANALYZER_BR004=1
 ```
 
-Compose e `.env.example` selezionano v3, profili Extended e BR-004 abilitata. Il real-time usa v3 e la checkbox BR-004, inizialmente selezionata; i client API devono inviare esplicitamente `enable_br004=true` per riprodurre questa configurazione. Il profilo `baseline` e BR-004 disabilitata rimangono opzioni sperimentali di confronto. Gli script standalone possono avere default diversi. Generare anche il token privato richiesto nella sezione 9 prima di avviare i container.
+Compose e `.env.example` selezionano v3, profili Extended e BR-004 abilitata. Il real-time usa v3 e la checkbox BR-004, inizialmente selezionata; i client API devono inviare esplicitamente `enable_br004=true` per riprodurre questa configurazione. Il profilo `baseline` e BR-004 disabilitata rimangono opzioni sperimentali di confronto. Gli script standalone possono avere default diversi.
 
 Prima dell'avvio verificare che `backend/models/` contenga gli artefatti v3 autorizzati e coerenti tra loro:
 
@@ -98,7 +98,7 @@ Su Windows, se necessario, creare prima la directory condivisa per i log in moda
 New-Item -ItemType Directory -Force realtime_spool
 ```
 
-Aprire la dashboard all'indirizzo **http://localhost:5173** e inserire il token API locale configurato in `.env`.
+Aprire la dashboard all'indirizzo **http://localhost:5173**.
 
 | Servizio | Tecnologia | Indirizzo |
 | --- | --- | --- |
@@ -394,7 +394,7 @@ Il benchmark v0.5.1 autenticato ha ottenuto PASS: 30.000 eventi, 20/20 alert ent
 | Problema | Controllo |
 | --- | --- |
 | Dashboard non raggiungibile | Docker Desktop attivo, `docker compose ps`, porte 5173/8000 disponibili |
-| Errore API/database | Verificare `/api/health` con token, credenziali `.env` e log del backend |
+| Errore API/database | Verificare `/api/health`, credenziali `.env` e log del backend |
 | Modello non disponibile / errore 503 | Verificare artefatti v3, calibrazione e volume `backend/models` |
 | Agente Windows non connesso | Verificare che l'agente sia attivo; riavviarlo con l'installer se necessario |
 | Interfaccia assente | Verificare lo stato della scheda Windows, Npcap e l'inventario; una scheda elencata può non essere supportata da Npcap |
@@ -465,16 +465,14 @@ Condividere codice, configurazioni di esempio, test, fixture autorizzate e artef
 
 ## 9. Limiti e sicurezza
 
-- Applicazione destinata all'esecuzione locale e didattica: non esporre direttamente gli endpoint a Internet. Usa un token amministratore locale; non è predisposta per TLS, account multipli o hardening di produzione.
+- Applicazione destinata all'esecuzione locale e didattica: non esporre direttamente gli endpoint a Internet. Non richiede login o autenticazione API; qualsiasi processo locale in grado di raggiungere le porte può leggere o modificare lo storico. Non è predisposta per TLS, account multipli o hardening di produzione.
 - Acquisire esclusivamente traffico e log per i quali si dispone delle necessarie autorizzazioni. La modalità rete richiede conferma esplicita nella dashboard.
 - Il parser batch supporta IPv4/IPv6; la cattura automatica Windows descritta qui è limitata al traffico IPv4. Non è prevista gestione specifica delle VLAN taggate o del monitor mode Wi-Fi.
 - La copertura dell'intera LAN dipende dal punto di cattura. L'assenza di log di un host non dimostra che l'host sia inattivo o privo di anomalie.
 - Le finestre real-time si basano sui timestamp Zeek. La tolleranza di un secondo è stata verificata nel replay, ma non validata per tutte le condizioni di acquisizione fisica; controllare gli eventi tardivi.
 - La selezione delle soglie è sperimentale. Su Capture 8, indipendente dalla selezione, F1 network 70,57%, F1 host 0%; il modello host non ha rilevato le finestre malevole. Una segnalazione indica un comportamento da approfondire e non dimostra un attacco; l’assenza di alert non garantisce sicurezza.
-- N01 HTTP è superato sulla v0.5.1; restano separate le verifiche di acquisizione live multi-host, rendering e UAC. N02/N04 HTTP sono stati misurati prima dell’autenticazione. Il tag finale richiede test di regressione e controllo delle dipendenze.
+- N01 HTTP è superato sulla v0.5.1; restano separate le verifiche di acquisizione live multi-host, rendering e UAC. N02/N04 HTTP sono stati misurati anche dopo il blocco delle dipendenze nella precedente release candidate con autenticazione. Ripetere i benchmark e i test di regressione dopo la rimozione dell’autenticazione.
 
-### Autenticazione API locale
+### Accesso locale e protezione degli endpoint
 
-Prima di avviare Docker Compose, genera un token privato con `python -c "import secrets; print(secrets.token_hex(32))"` e inseriscilo in `.env` come `LOG_ANALYZER_API_TOKEN=<valore generato>` (senza virgolette). Non committare `.env`. Tutti gli endpoint `/api/` richiedono l'header `X-API-Token`; in assenza di configurazione restituiscono 503, con credenziali assenti o errate 401. La dashboard richiede il token all'accesso e lo mantiene solo in memoria; il collector e gli script HTTP lo leggono dall'ambiente o dal file `.env` locale. Dopo una modifica del token ricreare il backend e accedere nuovamente alla dashboard. L'uscita dalla dashboard non interrompe una sessione di monitoraggio eventualmente attiva.
-
-Le chiamate HTTP dirette richiedono l'header `X-API-Token`; gli script collector inclusi lo impostano automaticamente. Il contratto OpenAPI rimane consultabile, ma le chiamate devono essere autenticate. Il deployment è destinato a localhost: non esporre le porte su reti esterne senza HTTPS e adeguati controlli di accesso. Il token condiviso non implementa ruoli, account individuali o revoca per singolo utente.
+La dashboard si apre direttamente, senza credenziali applicative. Le porte pubblicate da Compose sono limitate a `127.0.0.1`; PostgreSQL rimane sulla rete interna Docker e richiede le proprie credenziali. Questa restrizione riduce l’esposizione dalla rete, ma non autentica i client locali (inclusi altri processi e richieste provenienti dal browser). Non pubblicare le porte su reti esterne. Il requisito N05 relativo agli endpoint autenticati non è soddisfatto in questa configurazione; resta verificabile il salvataggio selettivo dei log. Per un deployment condiviso serve un controllo di accesso adeguato.
