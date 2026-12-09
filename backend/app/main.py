@@ -30,9 +30,9 @@ from app.pcap_converter import (
     convert_pcap_to_zeek_jsonl,
     is_pcap_filename,
 )
-from app.realtime_manager import RealtimeSessionManager
+from app.realtime_manager import RealtimeSessionManager, MAX_CHUNK_BYTES
 
-app = FastAPI(title="Log Analyzer API", version="0.3.0")
+app = FastAPI(title="Log Analyzer API", version="0.4.0")
 
 # Nel container Docker corrisponde a /app/models; in locale a backend/models
 MODEL_DIR = Path(__file__).resolve().parents[1] / "models"
@@ -312,12 +312,12 @@ def health():
 def info():
     return {
         "project": "Log Analyzer",
-        "version": "0.3.0",
+        "version": "0.4.0",
         "scope": "multi-host and network-level traffic analysis",
         "detection_engine": "hybrid (behavioral rules + dual isolation forest models)",
         "supported_formats": [".log", ".json", ".pcap", ".pcapng"],
         "max_upload_mb": MAX_UPLOAD_SIZE_MB,
-        "realtime_modes": ["zeek_live", "spool_tail"],
+        "realtime_modes": ["zeek_live", "spool_tail", "http_push", "windows_live"],
     }
 
 
@@ -611,6 +611,11 @@ def save_selected_logs(payload: SaveLogsPayload):
         raise HTTPException(status_code=503, detail="Database non disponibile durante il salvataggio.")
 
 
+@app.on_event("shutdown")
+def shutdown_realtime():
+    _REALTIME_MANAGER.stop_session(flush=False)
+
+
 @app.get("/api/realtime/status")
 def get_realtime_status():
     """Restituisce stato, metriche, finestre chiuse e alert ibridi della sessione real-time."""
@@ -619,13 +624,20 @@ def get_realtime_status():
 
 @app.post("/api/realtime/start")
 async def start_realtime_monitoring(
-    mode: str = Form("zeek_live"),
+    request: Request,
+    mode: str = Form("http_push"),
     local_subnets: str = Form(""),
     interface: str = Form("eth0"),
     spool_path: str = Form(""),
     enable_br004: bool = Form(False),
+    capture_scope: str = Form("host"),
+    network_authorized: bool = Form(False),
 ):
-    """Avvia una sessione di monitoraggio real-time (zeek_live o spool_tail)."""
+    """Avvia una sessione di monitoraggio real-time con una sola sorgente."""
+    # Browser cross-origin HTML forms cannot supply this non-simple header.
+    # No CORS is enabled: prevent a foreign page from starting physical capture.
+    if mode == "windows_live" and request.headers.get("X-Local-Capture") != "1":
+        raise HTTPException(status_code=403, detail="Avvia la cattura Windows dalla dashboard locale.")
     parsed_subnets = _parse_and_validate_subnets(local_subnets)
 
     try:
@@ -636,37 +648,83 @@ async def start_realtime_monitoring(
             interface=interface,
             spool_path=spool_path.strip() or None,
             enable_br004=enable_br004,
+            capture_scope=capture_scope,
+            network_authorized=network_authorized,
         )
-    except FileNotFoundError:
-        raise HTTPException(
-            status_code=503,
-            detail="Modelli Isolation Forest v3 calibrati non disponibili nel servizio.",
-        )
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+class CaptureInterface(BaseModel):
+    number: int
+    device: str
+    name: str
+    host_ip: str | None = None
+
+
+@app.post("/api/realtime/interfaces")
+def update_capture_interfaces(payload: list[CaptureInterface], request: Request):
+    if request.headers.get("X-Local-Collector") != "1":
+        raise HTTPException(status_code=403, detail="Inventario riservato al collector locale.")
+    try:
+        return _REALTIME_MANAGER.update_interfaces([row.model_dump() for row in payload])
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc))
+
+
+class CollectorReport(BaseModel):
+    state: str
+    captured_bytes: int = 0
+    zeek_records: int = 0
+    message: str = ""
+
+
+@app.get("/api/realtime/collector")
+def get_collector_command():
+    return _REALTIME_MANAGER.collector_command()
+
+
+@app.post("/api/realtime/collector")
+def report_collector(payload: CollectorReport, request: Request):
+    if payload.captured_bytes < 0 or payload.zeek_records < 0 or len(payload.message) > 500:
+        raise HTTPException(status_code=422, detail="Report collector non valido.")
+    try:
+        return _REALTIME_MANAGER.collector_report(
+            request.headers.get("X-Realtime-Session"), payload.model_dump())
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc))
     except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
 
 
 @app.post("/api/realtime/ingest")
 async def ingest_realtime_chunk(request: Request):
-    """Riceve righe Zeek JSON Lines inviate in tempo reale da un collector esterno."""
-    body = await request.body()
-    if not body:
-        return _REALTIME_MANAGER.get_status()
-    if len(body) > MAX_UPLOAD_SIZE_BYTES:
-        raise HTTPException(status_code=413, detail="Payload real-time troppo grande.")
+    """One bounded JSONL batch, bound to the active HTTP collector session."""
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > MAX_CHUNK_BYTES:
+            raise HTTPException(status_code=413, detail="Payload real-time troppo grande (max 1 MiB).")
+        body.extend(chunk)
     try:
-        return _REALTIME_MANAGER.ingest_bytes(body)
+        return await asyncio.to_thread(_REALTIME_MANAGER.ingest_bytes, bytes(body),
+                                       request.headers.get("X-Realtime-Session"))
     except RuntimeError as exc:
         raise HTTPException(status_code=409, detail=str(exc))
-    except Exception as exc:
+    except ValueError as exc:
         raise HTTPException(status_code=422, detail=str(exc))
+    except Exception:
+        raise HTTPException(status_code=500, detail="Errore del motore real-time; controlla lo stato.")
 
 
 @app.post("/api/realtime/stop")
 async def stop_realtime_monitoring(flush: bool = True):
     """Arresta la sessione real-time attiva e chiude eventuali finestre pendenti."""
     return await asyncio.to_thread(_REALTIME_MANAGER.stop_session, flush)
-    
+
 @app.delete("/api/logs")
 def clear_saved_history():
     """Elimina tutti i log e gli alert salvati nello storico su PostgreSQL."""

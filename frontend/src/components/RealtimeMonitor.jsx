@@ -1,273 +1,230 @@
 import { useEffect, useRef, useState } from 'react'
 import AlertsList from './AlertsList'
 import LogsTable from './LogsTable'
+import { requestJSON } from '../realtimeApi.js'
+
+const empty = { running: false, mode: 'idle', statistics: {}, alerts: [], recent_events: [], closed_windows: [] }
+const number = (n) => (n ?? 0).toLocaleString('it-IT')
+const date = (epoch) => epoch == null ? '—' : new Date(epoch * 1000).toLocaleString('it-IT')
 
 export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHistoryUpdated }) {
-  const [networkInterface, setNetworkInterface] = useState('eth0')
-  const [enableBr004, setEnableBr004] = useState(false)
+  const [snapshot, setSnapshot] = useState(empty)
+  const [mode, setMode] = useState('windows_live')
+  const [iface, setIface] = useState('eth0')
+  const [captureInterface, setCaptureInterface] = useState('')
+  const [captureScope, setCaptureScope] = useState('host')
+  const [networkAuthorized, setNetworkAuthorized] = useState(false)
+  const interfaces = (snapshot.capture_interfaces || []).filter((item) => captureScope === 'network' || item.host_ip)
+  const chosenInterface = interfaces.find((item) => item.key === captureInterface)
+  const [br004, setBr004] = useState(false)
+  const [ready, setReady] = useState(false)
+  const [busy, setBusy] = useState('')
+  const [error, setError] = useState('')
+  const [pollError, setPollError] = useState('')
+  // I nuovi log sono selezionati di default. Le deselezioni manuali
+  // restano valide durante il polling finché il record è ancora disponibile.
+  const [deselectedIds, setDeselectedIds] = useState(() => new Set())
+  const [saveAlerts, setSaveAlerts] = useState(false)
+  const [message, setMessage] = useState('')
+  const [page, setPage] = useState(0)
+  const version = useRef(0)
+  const actionLock = useRef(false)
+  const session = useRef('')
+  const mounted = useRef(false)
 
-  const [rtState, setRtState] = useState(null)
-  const [uiError, setUiError] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [selectedIds, setSelectedIds] = useState([])
-  const [saveMessage, setSaveMessage] = useState('')
-
-  // Tiene traccia degli ID deselezionati manualmente per non perderli durante il polling live
-  const deselectedIdsRef = useRef(new Set())
-
-  function syncSelectionWithEvents(events) {
-    const validIds = (events || []).map((riga) => riga.id)
-    setSelectedIds(validIds.filter((id) => !deselectedIdsRef.current.has(id)))
-  }
-
-  async function fetchStatus() {
-    try {
-      const res = await fetch('/api/realtime/status')
-      if (res.ok) {
-        const data = await res.json()
-        setRtState(data)
-        syncSelectionWithEvents(data.recent_events || [])
-      }
-    } catch {
-      // Ignora errori transitori durante il polling
+  function accept(data) {
+    if (session.current !== data.session_id) {
+      session.current = data.session_id
+      setDeselectedIds(new Set())
+      setSaveAlerts(false); setMessage(''); setPage(0)
+    } else {
+      // Mantiene la selezione della sessione e limita il Set ai record visibili.
+      const availableIds = new Set((data.recent_events || []).map((row) => row.id))
+      setDeselectedIds((ids) => new Set([...ids].filter((id) => availableIds.has(id))))
     }
+    setSnapshot(data)
+    setReady(true)
   }
 
+  // One non-overlapping request at a time; ignore responses from before start/stop.
   useEffect(() => {
-    fetchStatus()
+    mounted.current = true
+    return () => { mounted.current = false; version.current += 1 }
   }, [])
-
-  const isRunning = Boolean(rtState?.running)
-
   useEffect(() => {
-    if (!isRunning) return undefined
-    const timer = setInterval(fetchStatus, 1500)
-    return () => clearInterval(timer)
-  }, [isRunning])
-
-  async function handleStart(e) {
-    e.preventDefault()
-    setUiError('')
-    setSaveMessage('')
-    deselectedIdsRef.current = new Set()
-    setSelectedIds([])
-
-    if (!localSubnets || !localSubnets.trim()) {
-      setUiError('Inserisci almeno una subnet locale in formato CIDR (es. 172.19.0.0/16).')
-      return
-    }
-
-    setIsSubmitting(true)
-    try {
-      const formData = new FormData()
-      formData.append('mode', 'zeek_live')
-      formData.append('local_subnets', localSubnets.trim())
-      formData.append('interface', networkInterface.trim() || 'eth0')
-      formData.append('enable_br004', enableBr004 ? 'true' : 'false')
-
-      const res = await fetch('/api/realtime/start', {
-        method: 'POST',
-        body: formData,
-      })
-      const data = await res.json()
-      if (!res.ok) {
-        throw new Error(data.detail || 'Impossibile avviare il monitoraggio real-time.')
+    if (busy) return undefined
+    let cancelled = false
+    let timer
+    const controller = new AbortController()
+    const poll = async () => {
+      const current = version.current
+      try {
+        const data = await requestJSON('/api/realtime/status', { signal: controller.signal })
+        if (!cancelled && current === version.current && !actionLock.current) {
+          accept(data); setPollError('')
+        }
+      } catch (err) {
+        if (!cancelled && current === version.current) setPollError(err.message)
+      } finally {
+        if (!cancelled) timer = setTimeout(poll, 1000)
       }
-      setRtState(data)
-      syncSelectionWithEvents(data.recent_events || [])
-    } catch (err) {
-      setUiError(err.message || 'Errore di comunicazione con il backend.')
-    } finally {
-      setIsSubmitting(false)
     }
+    poll()
+    return () => { cancelled = true; clearTimeout(timer); controller.abort() }
+  }, [busy])
+
+  async function action(name, fn) {
+    if (actionLock.current) return
+    actionLock.current = true; version.current += 1
+    setBusy(name); setError(''); setMessage('')
+    try { await fn() } catch (err) { if (mounted.current) setError(err.message) }
+    finally { actionLock.current = false; if (mounted.current) setBusy('') }
   }
 
-  async function handleStop() {
-    setIsSubmitting(true)
-    setUiError('')
-    try {
-      const res = await fetch('/api/realtime/stop?flush=true', { method: 'POST' })
-      const data = await res.json()
-      if (!res.ok) {
-        throw new Error(data.detail || 'Errore durante l’arresto della sessione.')
-      }
-      setRtState(data)
-      syncSelectionWithEvents(data.recent_events || [])
-    } catch (err) {
-      setUiError(err.message || 'Errore durante l’arresto.')
-    } finally {
-      setIsSubmitting(false)
+  const start = () => action('start', async () => {
+    const form = new FormData()
+    form.set('mode', mode); form.set('local_subnets', localSubnets.trim())
+    form.set('interface', iface.trim()); form.set('enable_br004', String(br004))
+    if (mode === 'windows_live') {
+      if (!chosenInterface) throw new Error('Seleziona un’interfaccia disponibile.')
+      form.set('interface', chosenInterface.key)
+      form.set('capture_scope', captureScope)
+      form.set('network_authorized', String(networkAuthorized))
     }
-  }
+    const data = await requestJSON('/api/realtime/start', { method: 'POST', body: form, headers: mode === 'windows_live' ? { 'X-Local-Capture': '1' } : {} }, 30000)
+    if (mounted.current) { accept(data); setPollError('') }
+  })
+  const stop = () => action('stop', async () => {
+    const data = await requestJSON('/api/realtime/stop?flush=true', { method: 'POST' }, 30000)
+    if (mounted.current) { accept(data); setPollError('') }
+  })
 
-  const recentEvents = rtState?.recent_events || []
-  const liveAlerts = rtState?.alerts || []
+  const recent = snapshot.recent_events || []
+  const alerts = snapshot.alerts || []
+  const stats = snapshot.statistics || {}
+  const selected = recent.filter((row) => !deselectedIds.has(row.id))
 
   function toggleSelezione(id) {
-    if (selectedIds.includes(id)) {
-      deselectedIdsRef.current.add(id)
-      setSelectedIds(selectedIds.filter((item) => item !== id))
-    } else {
-      deselectedIdsRef.current.delete(id)
-      setSelectedIds([...selectedIds, id])
-    }
+    setDeselectedIds((previous) => {
+      const next = new Set(previous)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
   }
 
   function toggleSelezionaTutti() {
-    if (selectedIds.length === recentEvents.length) {
-      deselectedIdsRef.current = new Set(recentEvents.map((riga) => riga.id))
-      setSelectedIds([])
-    } else {
-      deselectedIdsRef.current = new Set()
-      setSelectedIds(recentEvents.map((riga) => riga.id))
-    }
+    setDeselectedIds((previous) => {
+      const allSelected = recent.every((row) => !previous.has(row.id))
+      return allSelected ? new Set(recent.map((row) => row.id)) : new Set()
+    })
   }
-
-  async function salvaSelezionati() {
-    if (isSubmitting) return
-    const logScelti = recentEvents.filter((riga) => selectedIds.includes(riga.id))
-    if (logScelti.length === 0) return
-
-    setSaveMessage('Salvataggio in corso...')
-    try {
-      const response = await fetch('/api/logs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          logs: logScelti,
-          alerts: liveAlerts,
-        }),
-      })
-
-      const data = await response.json()
-      if (!response.ok) {
-        throw new Error(data.detail || 'Errore durante il salvataggio nel database')
-      }
-
-      if (onHistoryUpdated) {
-        onHistoryUpdated(data.logs || [], data.alerts || [])
-      }
-
-      if (data.inserted_logs === 0) {
-        setSaveMessage('I record selezionati sono già presenti nel database.')
-      } else {
-        setSaveMessage(`Salvati ${data.inserted_logs} nuovi record (e gli avvisi ibridi rilevati) su PostgreSQL.`)
-      }
-    } catch (err) {
-      setSaveMessage(`Errore: ${err.message}`)
+  const countPages = Math.max(1, Math.ceil(alerts.length / 20))
+  const shownPage = Math.min(page, countPages - 1)
+  const locked = !ready || !!busy || !!pollError || snapshot.running
+  const save = () => action('save', async () => {
+    const data = await requestJSON('/api/logs', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ logs: selected, alerts: saveAlerts ? alerts : [] }),
+    }, 30000)
+    // Parent remains responsible for its historical data.
+    onHistoryUpdated?.(data.logs || [], data.alerts || [])
+    if (mounted.current) {
+      setMessage(`Salvataggio completato: ${data.inserted_logs ?? 0} nuovi log.`)
+      // Non riseleziona automaticamente i record appena salvati.
+      setDeselectedIds((ids) => new Set([...ids, ...selected.map((row) => row.id)]))
     }
-  }
-
-  const stats = rtState?.statistics || {}
-  const hasSessionData = Boolean(rtState && rtState.mode !== 'idle')
+  })
 
   return (
-    <section>
-      <h2>Monitoraggio Real-Time — Cattura diretta rete Docker</h2>
-
-      <form className="subnet-box" onSubmit={handleStart}>
-        <label htmlFor="rt-subnet-input">
-          <strong>Subnet locali monitorate (CIDR):</strong>
-        </label>
-        <input
-          id="rt-subnet-input"
-          type="text"
-          className="subnet-input"
-          value={localSubnets}
-          disabled={isRunning}
-          onChange={(e) => {
-            setUiError('')
-            onSubnetsChange(e.target.value)
-          }}
-          placeholder="es. 172.19.0.0/16"
-        />
-        <small className="subnet-hint">
-          Docker assegna una subnet diversa su ogni PC. Per scoprire la tua, esegui nel terminale del progetto:{' '}
-          <code>docker compose exec backend hostname -I</code> (es. se restituisce <code>172.19.0.3</code>, inserisci{' '}
-          <code>172.19.0.0/16</code>).
-        </small>
-
-        <label htmlFor="rt-iface">
-          <strong>Interfaccia di rete container:</strong>
-        </label>
-        <input
-          id="rt-iface"
-          type="text"
-          className="subnet-input"
-          value={networkInterface}
-          disabled={isRunning}
-          onChange={(e) => setNetworkInterface(e.target.value)}
-          placeholder="eth0"
-        />
-        <small className="subnet-hint">
-          Esegue <code>zeek -C -i {networkInterface || 'eth0'} LogAscii::use_json=T</code> e analizza il traffico Docker su finestre da 60 secondi.
-        </small>
-
-        <label className="checkbox-inline">
-          <input
-            type="checkbox"
-            checked={enableBr004}
-            disabled={isRunning}
-            onChange={(e) => setEnableBr004(e.target.checked)}
-          />{' '}
-          Abilita regola comportamentale estesa BR-004
-        </label>
-
+    <section aria-label="Monitoraggio real-time">
+      <h2>Monitoraggio Real-Time</h2>
+      <div className="subnet-box">
+        <label htmlFor="rt-subnets">Subnet locali</label>
+        <input id="rt-subnets" className="subnet-input" value={localSubnets} disabled={locked}
+          onChange={(e) => { onSubnetsChange(e.target.value); setNetworkAuthorized(false) }} placeholder={mode === 'zeek_live' ? 'es. 172.19.0.0/16' : '192.168.1.0/24'} />
+        <label htmlFor="rt-mode">Sorgente dati</label>
+        <select id="rt-mode" className="subnet-input" value={mode} disabled={locked} onChange={(e) => setMode(e.target.value)}>
+          <option value="windows_live">PC Windows (cattura automatica)</option>
+          <option value="http_push">Collector locale / replay HTTP</option>
+          <option value="spool_tail">File Zeek condiviso (spool)</option>
+          <option value="zeek_live">Zeek live nel container</option>
+        </select>
+        {mode === 'zeek_live' && <>
+          <label htmlFor="rt-interface">Interfaccia nel container</label>
+          <input id="rt-interface" className="subnet-input" value={iface} disabled={locked} onChange={(e) => setIface(e.target.value)} />
+          <small className="subnet-hint">Zeek acquisisce direttamente sull'interfaccia del container. Usa <code>docker compose exec backend hostname -I</code> per individuare il suo IP e verifica il CIDR effettivo della rete Docker. La cattura Docker non rappresenta automaticamente il traffico del PC Windows.</small>
+        </>}
+        {mode === 'spool_tail' && <small className="subnet-hint">Scrivi nuove righe JSONL in realtime_spool/conn.log dopo l'avvio. Non ruotare il file durante la sessione.</small>}
+        {mode === 'windows_live' && <>
+          <label htmlFor="rt-capture-scope">Ambito di monitoraggio</label>
+          <select id="rt-capture-scope" className="subnet-input" value={captureScope} disabled={locked} onChange={(e) => { setCaptureScope(e.target.value); setCaptureInterface(''); setNetworkAuthorized(false) }}>
+            <option value="host">Singolo PC</option>
+            <option value="network">Rete locale (traffico visibile)</option>
+          </select>
+          {captureScope === 'network' && <>
+            <small className="subnet-hint">Acquisisce il traffico IPv4 visibile relativo alle subnet indicate, anche da altri host. Per copertura dell’intera LAN serve un punto di osservazione adeguato (router, TAP o porta mirror). La modalità promiscua non aggira l’isolamento Wi-Fi o dello switch.</small>
+            <label className="checkbox-inline"><input type="checkbox" checked={networkAuthorized} disabled={locked} onChange={(e) => setNetworkAuthorized(e.target.checked)} /> Confermo di essere autorizzato a monitorare le subnet indicate.</label>
+          </>}
+          <label htmlFor="rt-capture-interface">Interfaccia di cattura Windows</label>
+          <select id="rt-capture-interface" className="subnet-input" value={captureInterface} disabled={locked || !snapshot.agent_available} onChange={(e) => { setCaptureInterface(e.target.value); setNetworkAuthorized(false) }}>
+            <option value="">Seleziona interfaccia</option>
+            {interfaces.map((item) => <option key={item.key} value={item.key}>{item.number}. {item.name} — {item.host_ip || 'senza IPv4 (es. mirror)'}</option>)}
+          </select>
+          {!snapshot.agent_available && <small className="subnet-hint">Agente Windows non connesso. Controlla l’avvio automatico.</small>}
+          {snapshot.agent_available && interfaces.length === 0 && !snapshot.running && <small className="subnet-hint">Nessuna interfaccia Npcap disponibile per questo ambito.</small>}
+          <small className="subnet-hint">{captureScope === 'host' ? 'Scegli la scheda del PC e verifica che la subnet includa il suo IPv4.' : 'Scegli la scheda collegata alla rete da osservare o alla porta mirror. Può non avere un IPv4.'} Nessun filtro sulle porte TCP/UDP.</small>
+        </>}
+        {mode === 'http_push' && <small className="subnet-hint">Avvia prima la sessione, poi il collector o il replay da terminale. Nessuna cattura parte automaticamente sul PC.</small>}
+        <label className="checkbox-inline"><input type="checkbox" checked={br004} disabled={locked} onChange={(e) => setBr004(e.target.checked)} /> BR-004 sperimentale</label>
         <div className="save-bar">
-          {!isRunning ? (
-            <button type="submit" className="upload-btn" disabled={isSubmitting}>
-              {isSubmitting ? 'Avvio in corso...' : 'Avvia cattura live Docker'}
-            </button>
-          ) : (
-            <button type="button" className="stop-btn" disabled={isSubmitting} onClick={handleStop}>
-              {isSubmitting ? 'Chiusura finestra...' : 'Termina monitoraggio e analizza'}
-            </button>
-          )}
+          <button type="button" className="upload-btn" disabled={locked || !localSubnets.trim() || (mode === 'windows_live' && (!snapshot.agent_available || !chosenInterface || (captureScope === 'network' && !networkAuthorized))) || (mode === 'zeek_live' && !iface.trim())} onClick={start}>{busy === 'start' ? 'Avvio…' : 'Avvia monitoraggio'}</button>
+          <button type="button" className="stop-btn" disabled={!!busy || !ready || (!snapshot.running && !snapshot.error && !pollError)} onClick={stop}>{busy === 'stop' ? 'Arresto…' : 'Arresta monitoraggio'}</button>
         </div>
-      </form>
-
-      {uiError && <p className="error-msg">{uiError}</p>}
-      {rtState?.error && <p className="error-msg">{rtState.error}</p>}
-
-      {hasSessionData && (
-        <div className="info-box">
-          <strong>Stato sessione:</strong>{' '}
-          {isRunning ? 'IN ESECUZIONE (aggiornamento live ogni 1,5s)' : 'TERMINATA'}
-          {rtState.source_label && <> · <strong>Sorgente:</strong> {rtState.source_label}</>}
-          <br />
-          <strong>Eventi ingeriti:</strong> {stats.valid_events ?? 0} validi ({stats.accepted ?? 0} accettati,{' '}
-          {stats.late ?? 0} in ritardo, {stats.invalid_rows ?? 0} non validi)
-          <br />
-          <strong>Finestre temporali (60s):</strong> {stats.closed_windows ?? 0} chiuse ·{' '}
-          {stats.open_windows ?? 0} aperte ({stats.buffered_events ?? 0} eventi in buffer)
-          <br />
-          <strong>Rilevamento ibrido (v3 + regole):</strong> {liveAlerts.length} alert rilevati
-        </div>
-      )}
-
-      <AlertsList alerts={liveAlerts} />
-
-      <LogsTable
-        logs={recentEvents}
-        title="Ultimi eventi osservati in tempo reale"
-        selectedIds={selectedIds}
+      </div>
+      {error && <p className="error-msg" role="alert">{error}</p>}
+      {pollError && <p className="error-msg" role="alert">Stato non aggiornato: {pollError}. Nuovo tentativo automatico.</p>}
+      {snapshot.error && <p className="error-msg" role="alert">Sessione interrotta: {snapshot.error}</p>}
+      <div className="info-box" aria-live="polite">
+        <strong>Stato: </strong>{!ready ? 'Connessione…' : pollError ? 'Non verificabile' : snapshot.running ? 'Sessione attiva' : snapshot.error ? 'Errore' : 'Inattivo'}
+        <br /><strong>Sorgente effettiva:</strong> {snapshot.source_label || '—'}
+        {snapshot.mode === 'windows_live' && snapshot.capture_interface && <><br /><strong>Interfaccia effettiva:</strong> {snapshot.capture_interface.number}. {snapshot.capture_interface.name} ({snapshot.capture_interface.host_ip || 'senza IPv4'})<br /><strong>Ambito effettivo:</strong> {snapshot.capture_scope === 'network' ? 'Rete locale visibile' : 'Singolo PC'}</>}
+        {snapshot.capture_scope === 'network' && <><br /><small>La copertura dipende dal punto di cattura. L’assenza di log di un dispositivo non dimostra che sia inattivo. I modelli v3 non sono stati ricalibrati per una LAN completa.</small></>}
+        <br /><strong>Subnet effettive:</strong> {(snapshot.local_subnets || []).join(', ') || '—'}
+        <br /><strong>Avvio:</strong> {date(snapshot.started_at)} · <strong>Arresto:</strong> {date(snapshot.stopped_at)}
+        {snapshot.mode === 'windows_live' && <p><strong>Collector Windows:</strong> {snapshot.running ? ({waiting:'In attesa dell’agente locale',starting:'Avvio cattura',capturing:'Processi di cattura avviati',error:'Errore'}[snapshot.collector?.state] || 'In attesa') : 'Arrestato'} · {number(snapshot.collector?.captured_bytes)} byte acquisiti · {number(snapshot.collector?.zeek_records)} connessioni emesse da Zeek{snapshot.collector?.message ? ` · ${snapshot.collector.message}` : ''}</p>}
+        {snapshot.running && snapshot.mode === 'http_push' && <p>Sessione collector: <code>{snapshot.session_id}</code></p>}
+      </div>
+      <div className="rt-metrics">
+        {[
+          ['Eventi validi ricevuti', stats.valid_events], ['Eventi accettati', stats.accepted],
+          ['Eventi elaborati', stats.processed_events], ['Finestre chiuse', stats.closed_windows],
+          ['Alert ibridi totali', stats.hybrid_events], ['Eventi in buffer', stats.buffered_events],
+          ['Eventi tardivi scartati', stats.late], ['Timestamp futuri scartati', stats.future],
+          ['Righe non valide', stats.invalid_rows],
+        ].map(([label, value]) => <div key={label} className="rt-metric"><small>{label}</small><strong>{number(value)}</strong></div>)}
+      </div>
+      {(stats.late > 0 || stats.future > 0) && <p className="subnet-hint">Gli eventi fuori dalle finestre ammesse non partecipano alla detection. Zeek può emettere un record dopo la fine della connessione.</p>}
+      {stats.pending_unprocessed_on_stop > 0 && <p className="error-msg">Eventi accettati rimasti non elaborati: {number(stats.pending_unprocessed_on_stop)}</p>}
+      <h2>Finestre recenti ({(snapshot.closed_windows || []).length})</h2>
+      <div className="rt-scroll"><table className="logs-table"><thead><tr><th>Fine finestra</th><th>Eventi</th><th>Network ML</th><th>Host ML</th><th>Regole</th><th>Ibridi</th><th>Tipo</th></tr></thead><tbody>
+        {(snapshot.closed_windows || []).slice(0, 20).map((w) => <tr key={w.window_end_epoch}><td>{date(w.window_end_epoch)}</td><td>{w.event_count}</td><td>{w.ml_statistics?.network?.alerts ?? 0}</td><td>{w.ml_statistics?.['host-outbound']?.alerts ?? 0}</td><td>{w.behavioral_alerts}</td><td>{w.hybrid_alerts}</td><td>{w.partial_window ? 'Chiusura anticipata' : 'Completa'}</td></tr>)}
+      </tbody></table></div>
+      <h2>Alert disponibili ({alerts.length} / {number(stats.hybrid_events)} totali)</h2>
+      {alerts.some((a) => a.partial_window) && <p className="subnet-hint">Sono presenti alert generati anche su finestre chiuse anticipatamente allo stop.</p>}
+      <AlertsList alerts={alerts.slice(shownPage * 20, (shownPage + 1) * 20)} />
+      {alerts.length === 0 && <p>Nessun alert disponibile.</p>}
+      {alerts.length > 20 && <div className="pagination-bar"><button type="button" disabled={shownPage === 0} onClick={() => setPage(shownPage - 1)}>Precedente</button><span>{shownPage + 1} / {countPages}</span><button type="button" disabled={shownPage + 1 >= countPages} onClick={() => setPage(shownPage + 1)}>Successiva</button></div>}
+      <p className="subnet-hint">Ultimi 100 record validi ricevuti, inclusi eventuali tardivi. I nuovi log sono selezionati automaticamente; puoi deselezionarli prima del salvataggio. La sessione conserva in memoria fino a 500 alert e 120 finestre.</p>
+      <div className="rt-scroll"><LogsTable logs={recent} selectedIds={selected.map((r) => r.id)} title="Connessioni recenti"
         onToggleSelect={toggleSelezione}
-        onToggleSelectAll={toggleSelezionaTutti}
-      />
-
-      {recentEvents.length > 0 && (
-        <div className="save-bar">
-          <button
-            type="button"
-            className="upload-btn"
-            disabled={selectedIds.length === 0 || isSubmitting}
-            onClick={salvaSelezionati}
-          >
-            Salva log selezionati ({selectedIds.length})
-          </button>
-          {saveMessage && <span className="save-msg">{saveMessage}</span>}
-        </div>
-      )}
+        onToggleSelectAll={toggleSelezionaTutti} /></div>
+      <div className="save-bar"><label className="checkbox-inline"><input type="checkbox" checked={saveAlerts} onChange={(e) => setSaveAlerts(e.target.checked)} /> Includi tutti gli alert disponibili</label>
+        <button type="button" className="upload-btn" disabled={!!busy || !!pollError || (!selected.length && !(saveAlerts && alerts.length))} onClick={save}>Salva selezionati ({selected.length} log{saveAlerts ? ` + ${alerts.length} alert` : ''})</button>
+      </div>
+      {message && <p className="save-msg">{message}</p>}
+      <p className="subnet-hint">Il cambio scheda non interrompe la sessione. Usa Arresta monitoraggio per fermare l'acquisizione lato server. Nessun dato viene salvato automaticamente nello storico.</p>
+      <style>{`.rt-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:.65rem}.rt-metric{display:flex;flex-direction:column;border:1px solid #e2e8f0;border-radius:9px;padding:.7rem;background:#f8fafc}.rt-metric small{color:#475569}.rt-metric strong{font-size:1.35rem}.rt-scroll{overflow-x:auto}`}</style>
     </section>
   )
 }
