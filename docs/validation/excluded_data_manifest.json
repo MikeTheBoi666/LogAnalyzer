@@ -1,0 +1,237 @@
+[
+  {
+    "path": "sample_logs/new_sessions/home_01/SESSIONE home_session_02.txt",
+    "bytes": 433,
+    "sha256": "1e23c205bf0aae6c54536ec8c6181e206d60cc8f8c9ec7be3db6b7b28c8be875"
+  },
+  {
+    "path": "sample_logs/new_sessions/home_02/SESSIONE home_session_05.txt",
+    "bytes": 418,
+    "sha256": "ca6f20ae8961b846877796a0f5c7f097f4c81cecaebaa0c9821323108ce0aec0"
+  },
+  {
+    "path": "sample_logs/new_sessions/hotspot_03/SESSIONE hotspot_session_03.txt",
+    "bytes": 767,
+    "sha256": "604c4087669a647100c0efd6527ef80d4d9895b37856f70f1e15a36b0b738792"
+  },
+  {
+    "path": "sample_logs/new_sessions/otherHome_04/SESSIONE homeBari_session_04.txt",
+    "bytes": 355,
+    "sha256": "f08126b358e5e5885440a6af3590787ac651619c3713e851a4c2d5e000b7f609"
+  },
+  {
+    "path": "sample_logs/public_datasets/iot23/capture_20/conn.log.labeled",
+    "bytes": 419604,
+    "sha256": "ef48ad72f65efd13d517223e61e4d877ba53a082ddb8159324b18d3f310d0711"
+  },
+  {
+    "path": "sample_logs/public_datasets/iot23/capture_20/converted/dataset_report.json",
+    "bytes": 1093,
+    "sha256": "6527e6fbe068ef2f3e0bfe0e97aec7a38f8c5f99f13dc93b279c9c46b08099a9"
+  },
+  {
+    "path": "sample_logs/public_datasets/iot23/capture_20/converted/flow_labels.json",
+    "bytes": 851270,
+    "sha256": "803a84de324e13f5e57dcfcb234965e481d4a3f75ffa2c1e21ab71c37eb3c949"
+  },
+  {
+    "path": "sample_logs/public_datasets/iot23/capture_34/conn.log.labeled",
+    "bytes": 2926718,
+    "sha256": "d69e49b2aae8c1bd33286936531658202dec47d989f0439bad3f8be180467a6e"
+  },
+  {
+    "path": "sample_logs/public_datasets/iot23/capture_34/converted/dataset_report.json",
+    "bytes": 1106,
+    "sha256": "285b962bb100320af05c31a6ed00fa46c2a62758e07dc8c640d2eec64703a6aa"
+  },
+  {
+    "path": "sample_logs/public_datasets/iot23/capture_34/converted/flow_labels.json",
+    "bytes": 6332895,
+    "sha256": "ba1bd167b6f71fac6a04e5e4a071941c72cc3ab529f5b6ac3e1733d499b17aad"
+  },
+  {
+    "path": "sample_logs/test_conn_labels.json",
+    "bytes": 41934,
+    "sha256": "d806b9c6f905a2646d2c9a32c0f0d54ce579703ea7bc9ed1f56cb41de8a0434c"
+  },
+  {
+    "path": "validation_results/benchmark_n02.json",
+    "bytes": 2087,
+    "sha256": "82fae69a5ba3940c1ded02aa35af145d85b93d893d7f491a6d5783d89e6b7b9c"
+  },
+  {
+    "path": "validation_results/compare_home_02_v1_v2.json",
+    "bytes": 1861,
+    "sha256": "e7f6e9e6e976c88a39ba1430888c258168858336506c8908531ab0d881dd194a"
+  },
+  {
+    "path": "validation_results/compare_otherHome_04_v1_v2.json",
+    "bytes": 1873,
+    "sha256": "8811878ace9ff436d15186a836ba437428de3e805050a794a57d4c97fc6ebc8d"
+  },
+  {
+    "path": "validation_results/compare_synthetic_v1_v2.json",
+    "bytes": 1876,
+    "sha256": "cdb190b2422a85402164cfd85dbaead8bd164a14939b77beef05641a09edb612"
+  },
+  {
+    "path": "validation_results/evaluation_host.json",
+    "bytes": 1731,
+    "sha256": "e0bc365a9a3a512ea0e4696906f31eace6975deff24684951fdcfbdbecda82a3"
+  },
+  {
+    "path": "validation_results/evaluation_host_v2.json",
+    "bytes": 1731,
+    "sha256": "e0bc365a9a3a512ea0e4696906f31eace6975deff24684951fdcfbdbecda82a3"
+  },
+  {
+    "path": "validation_results/evaluation_network.json",
+    "bytes": 1842,
+    "sha256": "327a3a7a5375ec4ba39878261b28b71b1fc286063828f5f1156c75490bce71dd"
+  },
+  {
+    "path": "validation_results/evaluation_network_v2.json",
+    "bytes": 1814,
+    "sha256": "53751b4e75c3a65bee0340005c01791d277c320a2ee1254891a2ae995815b91d"
+  },
+  {
+    "path": "validation_results/feature_shift.json",
+    "bytes": 4710,
+    "sha256": "e032098e12f3ca2de850dcf93040ccbfda89b3550538e754ec348144103b95af"
+  },
+  {
+    "path": "validation_results/feature_shift_real.json",
+    "bytes": 4700,
+    "sha256": "d632fe7430d826adacbb058f6ee653aa99711b18693d1aa564f7612f71af9837"
+  },
+  {
+    "path": "validation_results/home_01_audit.json",
+    "bytes": 1272,
+    "sha256": "64fdf887b3b4e6fe728b90cea683ffdfb8ddfe65670ac34ac5216d1a3d35b9c1"
+  },
+  {
+    "path": "validation_results/home_01_features.json",
+    "bytes": 4678,
+    "sha256": "b663d742c193e690389de334dba65c8e68d9e12697c3b9875cd172ec428f5181"
+  },
+  {
+    "path": "validation_results/home_01_predictions.json",
+    "bytes": 28210,
+    "sha256": "794fed85649c7f63919b14596830b2621c7c5334a1b0c8d9448ba9f0c01fd4a4"
+  },
+  {
+    "path": "validation_results/home_02_audit.json",
+    "bytes": 1299,
+    "sha256": "1ab9c2b8b084a1d6ef7df80bf7563b547c72cd13d86d9ca8c72f6ef42b7607c0"
+  },
+  {
+    "path": "validation_results/home_02_features.json",
+    "bytes": 4674,
+    "sha256": "c7bc20d61cda1151b9ec77fe1f70c6736ee72a290a1f61a6c6af0b877774bef9"
+  },
+  {
+    "path": "validation_results/home_02_predictions.json",
+    "bytes": 19927,
+    "sha256": "acabb765bdf1ae3d1adcd86c67c2ae62296e1cd643bec004cde9b28a1d43e641"
+  },
+  {
+    "path": "validation_results/hotspot_03_audit.json",
+    "bytes": 1277,
+    "sha256": "f7e9cbb8bf763510664db965894176e9ef7d1d458875423f52cd6e8ee47600f9"
+  },
+  {
+    "path": "validation_results/hotspot_03_features.json",
+    "bytes": 4672,
+    "sha256": "d0181e9a8109214a28dfe0cb00d5aed6991a8b503ff108361c45874cc286d7e2"
+  },
+  {
+    "path": "validation_results/hotspot_03_predictions.json",
+    "bytes": 18280,
+    "sha256": "feefa78b7033a2c5ac5428bdce3265bc974a2b22d604efdc16c006f2cdcf4bf0"
+  },
+  {
+    "path": "validation_results/iforest_v2_calibration.json",
+    "bytes": 1778,
+    "sha256": "40b86bc37cdd247d66551c6098497d7ab55327fabde8aa5cd7a21651ac5ecd84"
+  },
+  {
+    "path": "validation_results/iforest_v2_home02_scores.json",
+    "bytes": 58379,
+    "sha256": "4aac2269658ffb18944646d95bea716d0504eb8c98334b10d26ad56ba2b951e7"
+  },
+  {
+    "path": "validation_results/iforest_v2_otherhome_evaluation.json",
+    "bytes": 1201,
+    "sha256": "3bf14b74631982ab4bd1e4b10c51054c45b55c74e4c2a1e9c99f4668cf9adc2f"
+  },
+  {
+    "path": "validation_results/iforest_v2_otherhome_scores.json",
+    "bytes": 74991,
+    "sha256": "2dc84022dd356d504ab85b51817cfd7d879706874fd39ce31692a316f4353904"
+  },
+  {
+    "path": "validation_results/iforest_v2_synthetic_evaluation.json",
+    "bytes": 2833,
+    "sha256": "b0321ffa46feaf7a8525e810eed623dd539e99ea6897966f085ce477da27f2a5"
+  },
+  {
+    "path": "validation_results/models_v2_eval/host_outbound_iforest.joblib",
+    "bytes": 876065,
+    "sha256": "24c618f583577798e6afcb88d48141d94a39fa1df2208ab955ab5e4240099402"
+  },
+  {
+    "path": "validation_results/models_v2_eval/network_iforest.joblib",
+    "bytes": 910203,
+    "sha256": "9a9558cff9ea5b230959f828d53bfba47ad8c1a455bfd59268ddb0fdc54b0946"
+  },
+  {
+    "path": "validation_results/otherHome_03_features.json",
+    "bytes": 4662,
+    "sha256": "e2f1e2ec8b80040a7aa4dce4068815258eb1003d66e505b63407be77f2dc703f"
+  },
+  {
+    "path": "validation_results/otherHome_04_audit.json",
+    "bytes": 1274,
+    "sha256": "e410232c0a8f3430f75d7f74620896766f036c5562b2ab7a2ece7681cb9278e7"
+  },
+  {
+    "path": "validation_results/otherHome_04_predictions.json",
+    "bytes": 84330,
+    "sha256": "4eb21a6d29378c91706dfed6263b82a4bb9e78a799eb9ba4358d6196b3a099dd"
+  },
+  {
+    "path": "validation_results/real_audit.json",
+    "bytes": 1263,
+    "sha256": "0ce4410ce5ebb268c44a208ad033055e80615cdbba054bf2b05234d36fa6adb2"
+  },
+  {
+    "path": "validation_results/real_predictions.json",
+    "bytes": 16964,
+    "sha256": "ccb945169e912962fbe2accbcf15a1c74b12edf667cc793e6ec80f3a502344ff"
+  },
+  {
+    "path": "validation_results/synthetic_predictions.json",
+    "bytes": 248565,
+    "sha256": "a0d1b642367bf659b1450dfe80737ced92af1ed5c45715332099c4f33b01860c"
+  },
+  {
+    "path": "validation_results/synthetic_v2_predictions.json",
+    "bytes": 272621,
+    "sha256": "7cd15023ca7f83629e1d80a688bb9a556d136d7e2d3ecfa3233bae0eee71c79a"
+  },
+  {
+    "path": "validation_results/training_audit.json",
+    "bytes": 1272,
+    "sha256": "b104d8e64ded848ec365889fe9146d50cc4ff404276172b4d8041dd501bd6965"
+  },
+  {
+    "path": "validation_results/training_predictions.json",
+    "bytes": 16200,
+    "sha256": "687d48a19296354dc008831d159be4b5a234946c4415b4149f47ef83f130725c"
+  },
+  {
+    "path": "validation_results/training_v2_report.json",
+    "bytes": 2276,
+    "sha256": "8dd5333cbaa986a57c67184561e788f142ff488ed021cc21aa046e32f2ac749e"
+  }
+]

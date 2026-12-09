@@ -7,6 +7,7 @@ expected by the existing Analysis Service. Does not modify production models.
 from __future__ import annotations
 
 import argparse
+from functools import partial
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -54,7 +55,7 @@ def compare_versions(
         raise FileNotFoundError(f"Dataset not found: {input_log}")
     if analyze_fn is None:
         from backend.app.analysis.analysis_service import analyze_network_log
-        analyze_fn = analyze_network_log
+        analyze_fn = partial(analyze_network_log, ml_mode="v1", enable_br004=False)
     version_results = {}
 
     for version in ("v1", "v2"):

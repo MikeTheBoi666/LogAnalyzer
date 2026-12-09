@@ -43,15 +43,14 @@ def convert_pcap_to_zeek_jsonl(pcap_path: Path, output_jsonl_path: Path) -> int:
 
     Restituisce il numero di record generati in conn.log.
     """
+    resolved_pcap = pcap_path.resolve()
+    resolved_output = output_jsonl_path.resolve()
+    _validate_pcap_magic(resolved_pcap)
     zeek_bin = shutil.which("zeek")
     if not zeek_bin:
         raise ZeekUnavailableError(
             "Convertitore Zeek non disponibile nel servizio backend."
         )
-
-    resolved_pcap = pcap_path.resolve()
-    resolved_output = output_jsonl_path.resolve()
-    _validate_pcap_magic(resolved_pcap)
 
     with tempfile.TemporaryDirectory(prefix="zeek_pcap_") as work_dir:
         try:
@@ -79,15 +78,12 @@ def convert_pcap_to_zeek_jsonl(pcap_path: Path, output_jsonl_path: Path) -> int:
                 "Nessuna connessione IP (TCP/UDP/ICMP) rilevata nella cattura PCAP/PCAPNG."
             )
 
-        lines = [
-            line
-            for line in conn_log.read_text(encoding="utf-8", errors="replace").splitlines()
-            if line.strip()
-        ]
-        if not lines:
+        with conn_log.open(encoding="utf-8", errors="replace") as handle:
+            count = sum(1 for line in handle if line.strip())
+        if not count:
             raise ValueError(
                 "Nessuna connessione IP (TCP/UDP/ICMP) rilevata nella cattura PCAP/PCAPNG."
             )
 
         shutil.copyfile(conn_log, resolved_output)
-        return len(lines)
+        return count

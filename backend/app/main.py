@@ -30,6 +30,7 @@ from app.pcap_converter import (
     convert_pcap_to_zeek_jsonl,
     is_pcap_filename,
 )
+from app.input_adapter import select_log_input
 from app.realtime_manager import RealtimeSessionManager, MAX_CHUNK_BYTES
 
 app = FastAPI(title="Log Analyzer API", version="0.4.0")
@@ -264,12 +265,8 @@ def _run_conversion_and_analysis(
     converted_log_path: Path | None,
 ) -> tuple[dict, list[dict]]:
     """Esegue in thread separato l'eventuale conversione Zeek e la pipeline di analisi."""
-    if is_pcap_filename(filename):
-        assert converted_log_path is not None
-        convert_pcap_to_zeek_jsonl(input_path, converted_log_path)
-        analysis_input_path = converted_log_path
-    else:
-        analysis_input_path = input_path
+    adapter = select_log_input(filename, converted_log_path, convert_pcap_to_zeek_jsonl)
+    analysis_input_path = adapter.prepare(input_path)
 
     analysis = analyze_network_log(
         file_path=analysis_input_path,
@@ -332,35 +329,25 @@ async def analyze_log_file(
 
     parsed_subnets = _parse_and_validate_subnets(local_subnets)
 
-    # Lettura a chunk con controllo dimensione massima lato server
-    chunks: list[bytes] = []
-    total_bytes = 0
-    while True:
-        chunk = await file.read(1024 * 1024)
-        if not chunk:
-            break
-        total_bytes += len(chunk)
-        if total_bytes > MAX_UPLOAD_SIZE_BYTES:
-            raise HTTPException(
-                status_code=413,
-                detail=f"File troppo grande: supera il limite massimo consentito di {MAX_UPLOAD_SIZE_MB} MB.",
-            )
-        chunks.append(chunk)
-
-    raw_bytes = b"".join(chunks)
-    if not raw_bytes:
-        raise HTTPException(status_code=400, detail="Il file caricato è vuoto")
-
-    dataset_sha256 = hashlib.sha256(raw_bytes).hexdigest()[:16]
-    is_pcap = is_pcap_filename(file.filename)
-
+    # Stream to disk and hash incrementally, avoiding two full in-memory copies.
     tmp_path = None
     converted_log_path = None
+    total_bytes = 0
+    digest = hashlib.sha256()
+    is_pcap = is_pcap_filename(file.filename)
     try:
-        suffix = Path(file.filename).suffix.lower() or ".log"
-        with tempfile.NamedTemporaryFile(mode="wb", delete=False, suffix=suffix) as tmp:
-            tmp.write(raw_bytes)
+        suffix = Path(file.filename).suffix.lower() or '.log'
+        with tempfile.NamedTemporaryFile(mode='wb', delete=False, suffix=suffix) as tmp:
             tmp_path = Path(tmp.name)
+            while chunk := await file.read(1024 * 1024):
+                total_bytes += len(chunk)
+                if total_bytes > MAX_UPLOAD_SIZE_BYTES:
+                    raise HTTPException(status_code=413, detail=f"File troppo grande: supera il limite massimo consentito di {MAX_UPLOAD_SIZE_MB} MB.")
+                digest.update(chunk)
+                tmp.write(chunk)
+        if not total_bytes:
+            raise HTTPException(status_code=400, detail='Il file caricato è vuoto')
+        dataset_sha256 = digest.hexdigest()[:16]
 
         if is_pcap:
             with tempfile.NamedTemporaryFile(

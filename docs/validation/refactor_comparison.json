@@ -1,0 +1,148 @@
+{
+  "before": {
+    "results": {
+      "v1/False": {
+        "sha256": "d1c33aadfbd359433dec4041e9020684e67e0a5e275a97237c51f7672b632989",
+        "summary": {
+          "valid_events": 10041,
+          "invalid_rows": 0,
+          "network_windows": 120,
+          "host_windows": 120,
+          "host_outbound_windows": 120,
+          "ml_alerts": 0,
+          "behavioral_alerts": 12,
+          "hybrid_events": 8,
+          "correlated_alert_references": 12
+        }
+      },
+      "v1/True": {
+        "sha256": "4ec7bf5cca389a4d5e89b34966f01cd98a494d36635726bb2f681776cf1e0382",
+        "summary": {
+          "valid_events": 10041,
+          "invalid_rows": 0,
+          "network_windows": 120,
+          "host_windows": 120,
+          "host_outbound_windows": 120,
+          "ml_alerts": 0,
+          "behavioral_alerts": 16,
+          "hybrid_events": 10,
+          "correlated_alert_references": 16
+        }
+      },
+      "v3/False": {
+        "sha256": "bdd10ef92d9c6c174788d59c83e6a7fb8c8e279f4f50dd8193e41fddc48ceffc",
+        "summary": {
+          "valid_events": 10041,
+          "invalid_rows": 0,
+          "network_windows": 120,
+          "host_windows": 120,
+          "host_outbound_windows": 120,
+          "ml_alerts": 120,
+          "behavioral_alerts": 12,
+          "hybrid_events": 120,
+          "correlated_alert_references": 132
+        }
+      },
+      "v3/True": {
+        "sha256": "e02583b4268f2b1d77d190b7dbce0f1e07d1579ef61f28675f0cc604d4dca761",
+        "summary": {
+          "valid_events": 10041,
+          "invalid_rows": 0,
+          "network_windows": 120,
+          "host_windows": 120,
+          "host_outbound_windows": 120,
+          "ml_alerts": 120,
+          "behavioral_alerts": 16,
+          "hybrid_events": 122,
+          "correlated_alert_references": 136
+        }
+      }
+    },
+    "feature_hash": "1af7b0686e53d4f2a014a26f2453b2efc2a93752b803478a16f3bef8d274a5f5",
+    "feature_times": [
+      0.19671480700003485,
+      0.1840327999998408,
+      0.1765376539999579,
+      0.18010900600006607,
+      0.1801659519999248,
+      0.18121134000011807,
+      0.18564525399983722
+    ],
+    "feature_median_s": 0.18121134000011807
+  },
+  "after": {
+    "results": {
+      "v1/False": {
+        "sha256": "d1c33aadfbd359433dec4041e9020684e67e0a5e275a97237c51f7672b632989",
+        "summary": {
+          "valid_events": 10041,
+          "invalid_rows": 0,
+          "network_windows": 120,
+          "host_windows": 120,
+          "host_outbound_windows": 120,
+          "ml_alerts": 0,
+          "behavioral_alerts": 12,
+          "hybrid_events": 8,
+          "correlated_alert_references": 12
+        }
+      },
+      "v1/True": {
+        "sha256": "4ec7bf5cca389a4d5e89b34966f01cd98a494d36635726bb2f681776cf1e0382",
+        "summary": {
+          "valid_events": 10041,
+          "invalid_rows": 0,
+          "network_windows": 120,
+          "host_windows": 120,
+          "host_outbound_windows": 120,
+          "ml_alerts": 0,
+          "behavioral_alerts": 16,
+          "hybrid_events": 10,
+          "correlated_alert_references": 16
+        }
+      },
+      "v3/False": {
+        "sha256": "bdd10ef92d9c6c174788d59c83e6a7fb8c8e279f4f50dd8193e41fddc48ceffc",
+        "summary": {
+          "valid_events": 10041,
+          "invalid_rows": 0,
+          "network_windows": 120,
+          "host_windows": 120,
+          "host_outbound_windows": 120,
+          "ml_alerts": 120,
+          "behavioral_alerts": 12,
+          "hybrid_events": 120,
+          "correlated_alert_references": 132
+        }
+      },
+      "v3/True": {
+        "sha256": "e02583b4268f2b1d77d190b7dbce0f1e07d1579ef61f28675f0cc604d4dca761",
+        "summary": {
+          "valid_events": 10041,
+          "invalid_rows": 0,
+          "network_windows": 120,
+          "host_windows": 120,
+          "host_outbound_windows": 120,
+          "ml_alerts": 120,
+          "behavioral_alerts": 16,
+          "hybrid_events": 122,
+          "correlated_alert_references": 136
+        }
+      }
+    },
+    "feature_hash": "1af7b0686e53d4f2a014a26f2453b2efc2a93752b803478a16f3bef8d274a5f5",
+    "feature_times": [
+      0.14542323399996349,
+      0.14198519299998225,
+      0.1409317820000524,
+      0.13642542799993862,
+      0.13665321200005565,
+      0.13781084000015653,
+      0.13707912499990016
+    ],
+    "feature_median_s": 0.13781084000015653
+  },
+  "exact_output_match": true,
+  "exact_feature_match": true,
+  "note": "Local Python 3.13/scikit-learn 1.8; identical disposable test models for both versions; 10041 synthetic records. Feature timings exclude parsing and model scoring; indicative only, not N01/N02.",
+  "comparison_contract": "Existing status, summary, ml_statistics and alerts serialized in sorted-key JSON match exactly. New logs field is checked against parser output separately."
+}

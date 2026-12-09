@@ -103,7 +103,7 @@ class RuntimeTests(unittest.TestCase):
         records.sort(key=lambda r:r['ts'])
         path=self.root/'realtime_equiv.log'; path.write_text(''.join(json.dumps(r)+'\n' for r in records))
         expected=analyze_network_log(path,SUBNET,self.root,ml_mode='v3',enable_br004=True)
-        from backend.app.analysis.realtime import realtime_service as module
+        from backend.app.analysis.detection import strategies as module
         with patch.object(module,'load_calibrated_model',wraps=module.load_calibrated_model) as loader:
             service=RealtimeService(SUBNET,self.root,enable_br004=True)
             results=[]
@@ -134,6 +134,19 @@ class RuntimeTests(unittest.TestCase):
         s.ingest(line(EPOCH)+line(EPOCH+100),EPOCH+61)
         stats=s.statistics()
         self.assertEqual((stats['valid_events'],stats['invalid_rows'],stats['accepted'],stats['late'],stats['future']),(3,1,1,1,1))
+
+    def test_normalized_callback_includes_late_records_and_eof(self):
+        s = RealtimeService(SUBNET, self.root)
+        received = []
+        payload = line()
+        s.ingest(payload[:10], EPOCH, on_event=received.append)
+        self.assertEqual(received, [])
+        s.ingest(payload[10:], EPOCH, on_event=received.append)
+        s.tick(EPOCH + 61)
+        s.ingest(payload.rstrip(b'\n'), EPOCH + 61, on_event=received.append)
+        s.finish_input(EPOCH + 61, on_event=received.append)
+        self.assertEqual(len(received), 2)
+        self.assertEqual(s.statistics()['late'], 1)
 
     def test_overflow_fails_session(self):
         s=RealtimeService(SUBNET,self.root,max_buffered_events=1)

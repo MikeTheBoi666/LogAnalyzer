@@ -143,7 +143,8 @@ export default function App() {
 
   async function salvaSelezionati() {
     if (isAnalyzing) return
-    const logScelti = logs.filter((riga) => selectedIds.includes(riga.id))
+    const selected = new Set(selectedIds)
+    const logScelti = logs.filter((riga) => selected.has(riga.id))
     if (logScelti.length === 0) return
 
     setSaveMessage('Salvataggio in corso...')

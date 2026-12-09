@@ -18,6 +18,7 @@ export default function LogsTable({
   if (logs.length === 0) return null
 
   const mostraCheckbox = Array.isArray(selectedIds)
+  const selectedSet = new Set(selectedIds || [])
   const totalPages = Math.max(1, Math.ceil(logs.length / PAGE_SIZE))
   const currentPage = Math.min(page, totalPages)
   const startIdx = (currentPage - 1) * PAGE_SIZE
@@ -65,7 +66,7 @@ export default function LogsTable({
                 <td>
                   <input
                     type="checkbox"
-                    checked={selectedIds.includes(riga.id)}
+                    checked={selectedSet.has(riga.id)}
                     onChange={() => onToggleSelect(riga.id)}
                   />
                 </td>

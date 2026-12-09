@@ -1,52 +1,26 @@
-# Credenziali locali
 .env
 .env.*
 !.env.example
-
-# Python
 __pycache__/
 *.py[cod]
 .venv/
 .pytest_cache/
-*.pyc
-
-# Node
 node_modules/
 dist/
-
-# IDE / OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
-
-# File raccolti (potrebbero contenere dati sensibili)
 *.pcap
 *.pcapng
 *.log
 logs/
 datasets/
-
-# Output locali di validazione
-validation_results/
-
-# Independent validation datasets
 sample_logs/
-sample_logs/independent_validation/
-
-# Real-time collector
-realtime_spool/
-
-# Validation reports
 validation_results/
-
-# Temporary integration files
-realtime_completion.patch
-
-# Collector
-collector/.collector-agent.log
+realtime_spool/
 collector/.collector.lock
-
-# File temporanei di integrazione
 *.patch
 Log_Analyzer_*.zip
+# Synthetic, public-purpose fixture needed by tests and benchmarks.
+!validation_fixtures/test_conn.log

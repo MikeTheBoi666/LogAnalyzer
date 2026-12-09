@@ -1,13 +1,7 @@
 """Incremental hybrid detection using the existing calibrated v3 runtime."""
 import ipaddress
-from pathlib import Path
 
-from backend.app.analysis.detection.isolation_forest_v3 import (
-    load_calibration, load_calibrated_model, detect_v3_anomalies,
-)
-from backend.app.analysis.detection.behavioral import detect_behavioral_anomalies
-from backend.app.analysis.detection.experimental_rules import detect_br004
-from backend.app.analysis.detection.hybrid import correlate_alerts
+from backend.app.analysis.detection.strategies import CalibratedDetection, HybridDetector
 from backend.app.analysis.features.network_features import extract_network_and_host_features
 from .stream_reader import StreamReader
 from .window_manager import WindowManager
@@ -29,9 +23,9 @@ class RealtimeService:
         if type(enable_br004) is not bool:
             raise ValueError('enable_br004 must be boolean')
         self.enable_br004 = enable_br004
-        config = load_calibration(Path(model_dir))
-        self.models = {p: load_calibrated_model(model_dir, p, config)
-                       for p in ('host-outbound','network')}
+        strategy = CalibratedDetection(model_dir)
+        self.detector = HybridDetector(strategy, enable_br004)
+        self.models = strategy.models  # Existing benchmark provenance contract.
         self.reader = StreamReader()
         self.windows = WindowManager(allowed_lateness=allowed_lateness,
                                      max_buffered_events=max_buffered_events)
@@ -47,24 +41,15 @@ class RealtimeService:
 
     def _process(self, start, end, events):
         network, hosts = extract_network_and_host_features(events, self.subnets, window_seconds=60)
-        outbound = [w for w in hosts if w['traffic_direction'] == 'outbound']
-        ml, statistics = [], {}
-        for profile, rows in (('host-outbound',outbound),('network',network)):
-            result = detect_v3_anomalies(rows, *self.models[profile])
-            ml.extend(result['alerts'])
-            statistics[profile] = dict(input_windows=len(rows), analyzed_windows=result['analyzed_windows'],
-                                       skipped_windows=len(result['skipped_windows']), alerts=len(result['alerts']))
-        rules = detect_behavioral_anomalies(network) + detect_behavioral_anomalies(hosts)
-        if self.enable_br004:
-            rules.extend(detect_br004(network + outbound))
-        alerts = correlate_alerts(ml, rules)
+        result = self.detector.evaluate(network, hosts)
+        alerts = result['alerts']
         self.counts['processed_events'] += len(events)
         self.counts['closed_windows'] += 1
         self.counts['hybrid_events'] += len(alerts)
         return dict(window_start_epoch=start, window_end_epoch=end,
-                    event_count=len(events), ml_statistics=statistics,
+                    event_count=len(events), ml_statistics=result['ml_statistics'],
                     network_windows=len(network), host_windows=len(hosts),
-                    behavioral_alerts=len(rules), alerts=alerts)
+                    behavioral_alerts=result['behavioral_alerts'], alerts=alerts)
 
     def tick(self, now):
         self._check()
@@ -74,7 +59,7 @@ class RealtimeService:
             self.failed = True
             raise
 
-    def _consume(self, records):
+    def _consume(self, records, on_event=None):
         try:
             for event, error in records:
                 if error is not None:
@@ -83,20 +68,22 @@ class RealtimeService:
                 else:
                     self.counts['valid_events'] += 1
                     self.counts[self.windows.add(event)] += 1
+                    if on_event is not None:
+                        on_event(event)
         except Exception:
             self.failed = True
             raise
 
-    def ingest(self, chunk, now):
+    def ingest(self, chunk, now, *, on_event=None):
         """Accept raw bytes with their arrival clock; close due windows first."""
         results = self.tick(now)
-        self._consume(self.reader.feed(chunk))
+        self._consume(self.reader.feed(chunk), on_event)
         return results
 
-    def finish_input(self, now):
+    def finish_input(self, now, *, on_event=None):
         """Explicit EOF; still wait for normal window deadlines via tick."""
         results = self.tick(now)
-        self._consume(self.reader.finish())
+        self._consume(self.reader.finish(), on_event)
         return results
 
     def statistics(self):

@@ -1,0 +1,140 @@
+{
+  "status": "PASS_ENGINE_REPLAY",
+  "n01_engine_replay_pass": true,
+  "rate_events_per_second": 50,
+  "duration_seconds": 600,
+  "scheduled_events": 30000,
+  "statistics": {
+    "valid_events": 30000,
+    "invalid_rows": 0,
+    "accepted": 30000,
+    "late": 0,
+    "future": 0,
+    "processed_events": 30000,
+    "closed_windows": 10,
+    "hybrid_events": 20,
+    "buffered_events": 0,
+    "peak_buffered_events": 3050,
+    "open_windows": 0,
+    "failed": false
+  },
+  "expected_alerts": 20,
+  "delivered_alerts": 20,
+  "missing_alerts": 0,
+  "unexpected_alerts": 0,
+  "duplicate_alerts": 0,
+  "alerts_within_5_seconds": 20,
+  "fraction_within_5_seconds": 1.0,
+  "max_alert_latency_seconds": 1.1342409150001913,
+  "no_event_loss": true,
+  "batch_equivalent_counts_and_alert_keys": true,
+  "all_events_admitted_within_duration": true,
+  "ml_statistics": {
+    "network": {
+      "input_windows": 10,
+      "analyzed_windows": 10,
+      "skipped_windows": 0,
+      "alerts": 10
+    },
+    "host-outbound": {
+      "input_windows": 10,
+      "analyzed_windows": 10,
+      "skipped_windows": 0,
+      "alerts": 10
+    }
+  },
+  "windows": [
+    {
+      "window_end_epoch": 1796588700,
+      "events": 3000,
+      "alerts": 2,
+      "delivery_latency_seconds": 1.125135637999847
+    },
+    {
+      "window_end_epoch": 1796588760,
+      "events": 3000,
+      "alerts": 2,
+      "delivery_latency_seconds": 1.0708019880003121
+    },
+    {
+      "window_end_epoch": 1796588820,
+      "events": 3000,
+      "alerts": 2,
+      "delivery_latency_seconds": 1.093414717000087
+    },
+    {
+      "window_end_epoch": 1796588880,
+      "events": 3000,
+      "alerts": 2,
+      "delivery_latency_seconds": 1.1342409150001913
+    },
+    {
+      "window_end_epoch": 1796588940,
+      "events": 3000,
+      "alerts": 2,
+      "delivery_latency_seconds": 1.0684613200000967
+    },
+    {
+      "window_end_epoch": 1796589000,
+      "events": 3000,
+      "alerts": 2,
+      "delivery_latency_seconds": 1.0775751620003575
+    },
+    {
+      "window_end_epoch": 1796589060,
+      "events": 3000,
+      "alerts": 2,
+      "delivery_latency_seconds": 1.0708362169998509
+    },
+    {
+      "window_end_epoch": 1796589120,
+      "events": 3000,
+      "alerts": 2,
+      "delivery_latency_seconds": 1.0653719579995595
+    },
+    {
+      "window_end_epoch": 1796589180,
+      "events": 3000,
+      "alerts": 2,
+      "delivery_latency_seconds": 1.0656027479999466
+    },
+    {
+      "window_end_epoch": 1796589240,
+      "events": 3000,
+      "alerts": 2,
+      "delivery_latency_seconds": 1.07423050899979
+    }
+  ],
+  "ingress_elapsed_seconds": 599.980302342,
+  "total_elapsed_seconds": 601.0742929730004,
+  "events_admitted_by_end": 30000,
+  "max_ingest_lag_seconds": 0.13449507099994662,
+  "mean_ingest_lag_seconds": 0.0003729622938579572,
+  "schema": "n01-engine-replay-1",
+  "input": "/validation_fixtures/test_conn.log",
+  "source_sha256": "8be5c07c250e2d7d47d8bcad5082144be28ea2cd1121f949be11765664086c3b",
+  "source_events": 10041,
+  "subnets": [
+    "192.0.2.0/24"
+  ],
+  "logical_epoch": 1796588640,
+  "allowed_lateness_seconds": 1.0,
+  "environment": {
+    "python": "3.12.16",
+    "sklearn": "1.7.2",
+    "platform": "Linux-6.6.114.1-microsoft-standard-WSL2-x86_64-with-glibc2.41"
+  },
+  "models": {
+    "host-outbound": {
+      "sha256": "394066bdc3a356d0520d18584ecc7350b80421a3fda69ee73e35246b9e4b87c2",
+      "threshold": -0.04164415780094888,
+      "version": "iforest-v3-core-calibrated-b8b070d2c59802ca7830bc67b33645011e4086f998d96b9bf57e2beb5efb2ddf"
+    },
+    "network": {
+      "sha256": "b4b1d6ece6ab6f4599bd35ece189f032043b64b838929edd52ffeb4d395a6737",
+      "threshold": 0.032849276380992,
+      "version": "iforest-v3-extended-calibrated-0b566922865e4e53290bbcf6ecc58b3907da3eb833e2c8c6478fc12d7d1138e9"
+    }
+  },
+  "note": "Paced replay in one process, with rewritten timestamps and repeated records as needed. Models and batch oracle prepared outside timing. No live Zeek, API, database or browser latency; alert keys/counts are not ground-truth attack labels."
+}

@@ -50,7 +50,7 @@ class AnalysisServiceTests(unittest.TestCase):
 
     def setUp(self):
 
-                # Isola i test v1 dalla configurazione runtime.
+        # Isola i test v1 dalla configurazione runtime.
         env_patch = patch.dict(
             "os.environ",
             {
@@ -224,17 +224,17 @@ class AnalysisServiceTests(unittest.TestCase):
                 )
             ),
             patch(
-                "backend.app.analysis.analysis_service."
+                "backend.app.analysis.detection.strategies."
                 "load_model",
                 side_effect=self.fake_load_model
             ) as model_loader,
             patch(
-                "backend.app.analysis.analysis_service."
+                "backend.app.analysis.detection.strategies."
                 "detect_ml_anomalies",
                 side_effect=self.fake_ml_detection
             ) as ml_detector,
             patch(
-                "backend.app.analysis.analysis_service."
+                "backend.app.analysis.detection.strategies."
                 "detect_behavioral_anomalies",
                 side_effect=self.fake_behavioral_detection
             ),
@@ -321,12 +321,12 @@ class AnalysisServiceTests(unittest.TestCase):
                 )
             ),
             patch(
-                "backend.app.analysis.analysis_service."
+                "backend.app.analysis.detection.strategies."
                 "load_model",
                 side_effect=self.fake_load_model
             ),
             patch(
-                "backend.app.analysis.analysis_service."
+                "backend.app.analysis.detection.strategies."
                 "detect_ml_anomalies",
                 side_effect=self.fake_ml_detection
             ),
@@ -360,7 +360,7 @@ class AnalysisServiceTests(unittest.TestCase):
                 )
             ),
             patch(
-                "backend.app.analysis.analysis_service."
+                "backend.app.analysis.detection.strategies."
                 "load_model",
                 return_value={"analysis_scope": "network"}
             ),

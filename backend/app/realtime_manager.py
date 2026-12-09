@@ -14,7 +14,6 @@ from pathlib import Path
 from typing import Callable
 
 from app.analysis.realtime.realtime_service import RealtimeService
-from app.analysis.realtime.stream_reader import StreamReader
 
 DEFAULT_SPOOL_FILE = Path('/realtime_spool/conn.log')
 MAX_STORED_ALERTS = 500
@@ -51,7 +50,6 @@ class RealtimeSessionManager:
         self._alerts = deque(maxlen=MAX_STORED_ALERTS)
         self._closed_windows = deque(maxlen=MAX_STORED_WINDOWS)
         self._recent_events = deque(maxlen=MAX_RECENT_EVENTS)
-        self._display_reader = StreamReader()
         self._event_sequence = 0
         self._stop_event = threading.Event()
         self._threads = []
@@ -62,16 +60,13 @@ class RealtimeSessionManager:
         self._last_clock = max(self._last_clock, time.time())
         return self._last_clock
 
-    def _record_recent_locked(self, records):
-        # Same framing as the analysis engine, including split lines.
-        # Recent events show valid received rows, even when late/future.
-        for event, error in records:
-            if event is not None and error is None:
-                self._event_sequence += 1
-                row = dict(event)
-                row['id'] = f'rt-{self._session_id}-{self._event_sequence}'
-                row['connection_state'] = row.get('conn_state')
-                self._recent_events.appendleft(row)
+    def _record_recent_locked(self, event):
+        # Reuse the engine's normalized event, including late/future records.
+        self._event_sequence += 1
+        row = dict(event)
+        row['id'] = f'rt-{self._session_id}-{self._event_sequence}'
+        row['connection_state'] = row.get('conn_state')
+        self._recent_events.appendleft(row)
 
     def _handle_closed_locked(self, closed, forced_at=None):
         for win in closed:
@@ -96,8 +91,7 @@ class RealtimeSessionManager:
             })
 
     def _ingest_locked(self, chunk):
-        closed = self._service.ingest(chunk, self._now_locked())
-        self._record_recent_locked(self._display_reader.feed(chunk))
+        closed = self._service.ingest(chunk, self._now_locked(), on_event=self._record_recent_locked)
         self._handle_closed_locked(closed)
 
     def _fail_locked(self, exc):
@@ -223,7 +217,6 @@ class RealtimeSessionManager:
                     self._started_at = self._last_clock = time.time()
                     self._stopped_at = self._error = None
                     self._alerts.clear(); self._closed_windows.clear(); self._recent_events.clear()
-                    self._display_reader = StreamReader()
                     self._event_sequence = 0
                     self._stop_event = threading.Event()
                     self._zeek_proc, self._temp_dir = proc, temp_dir
@@ -361,8 +354,7 @@ class RealtimeSessionManager:
             if self._service is not None and was_running:
                 try:
                     now = self._now_locked()
-                    self._handle_closed_locked(self._service.finish_input(now))
-                    self._record_recent_locked(self._display_reader.finish())
+                    self._handle_closed_locked(self._service.finish_input(now, on_event=self._record_recent_locked))
                     if flush and self._service.windows.buffered_events:
                         deadline = now + 62 + self._service.windows.allowed_lateness
                         self._handle_closed_locked(self._service.tick(deadline), forced_at=now)

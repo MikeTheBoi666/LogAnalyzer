@@ -176,7 +176,29 @@ def _build_sample_zeek_jsonl() -> bytes:
 class TestApiIntegration(unittest.TestCase):
     """Suite di verifica end-to-end del contratto API, errori e persistenza."""
 
+    @classmethod
+    def setUpClass(cls):
+        # Disposable v1 models: API tests must not depend on private production captures
+        # or on the installed runtime mode. Real artifacts are validated separately.
+        from backend.app.analysis.detection.isolation_forest import train_isolation_forest, save_model
+        cls.models = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(cls.models.cleanup)
+        cls.model_dir = Path(cls.models.name)
+        rows = [dict(source_type='connection', window_start='2026-01-01T00:00:00+00:00',
+                     window_end='2026-01-01T00:01:00+00:00', connection_count=2 + i % 4,
+                     unique_dst_ips=1 + i % 2, unique_dst_ports=1 + i % 2,
+                     max_unique_ports_single_dst_ip=1 + i % 2,
+                     dst_port_observed_count=2 + i % 4) for i in range(60)]
+        for profile, filename in [('host-outbound', 'host_outbound_iforest.joblib'), ('network', 'network_iforest.joblib')]:
+            bundle, _ = train_isolation_forest(rows)
+            bundle['analysis_scope'] = profile
+            save_model(bundle, cls.model_dir / filename)
+
     def setUp(self):
+        mode = patch.dict('os.environ', {'LOG_ANALYZER_ML_MODE': 'v1', 'LOG_ANALYZER_BR004': '0'})
+        model_dir = patch.object(main_module, 'MODEL_DIR', self.model_dir)
+        mode.start(); self.addCleanup(mode.stop)
+        model_dir.start(); self.addCleanup(model_dir.stop)
         self.db_store = {
             "log_seq": 0,
             "alert_seq": 0,

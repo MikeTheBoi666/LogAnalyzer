@@ -12,6 +12,7 @@ La rete monitorata viene definita tramite subnet.
 import ipaddress
 
 from collections import defaultdict
+from functools import lru_cache
 
 from backend.app.analysis.features.connection_features import (
     extract_connection_features
@@ -74,30 +75,15 @@ def extract_network_and_host_features(
     # inbound  = host destinatario
     host_groups = defaultdict(list)
 
+    # Per-call bounded cache: repeated endpoints need only one subnet lookup.
+    @lru_cache(maxsize=16384)
+    def classify(address):
+        ip = ipaddress.ip_address(address)
+        return ip, any(ip in network for network in networks)
+
     for event in events:
-
-        # Il parser precedente ha già validato
-        # gli IP, ma li convertiamo qui per
-        # verificare l'appartenenza alle subnet.
-        src_ip = ipaddress.ip_address(
-            event["src_ip"]
-        )
-
-        dst_ip = ipaddress.ip_address(
-            event["dst_ip"]
-        )
-
-        # Determiniamo se gli endpoint appartengono
-        # alla rete che vogliamo monitorare.
-        src_local = any(
-            src_ip in network
-            for network in networks
-        )
-
-        dst_local = any(
-            dst_ip in network
-            for network in networks
-        )
+        src_ip, src_local = classify(event['src_ip'])
+        dst_ip, dst_local = classify(event['dst_ip'])
 
         # Ignoriamo le connessioni che non coinvolgono
         # nessun host della rete monitorata.
