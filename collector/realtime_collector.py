@@ -16,6 +16,11 @@ from pathlib import Path
 import time
 from urllib.request import Request, urlopen
 
+if __package__:
+    from .api_auth import authenticated_headers
+else:
+    from api_auth import authenticated_headers
+
 BASE = 'http://127.0.0.1:8000/api/realtime'
 
 
@@ -23,7 +28,7 @@ def request(path, data=None, session=None):
     headers = {'Content-Type': 'application/x-ndjson'} if data is not None else {}
     if session:
         headers['X-Realtime-Session'] = session
-    with urlopen(Request(BASE + path, data=data, headers=headers), timeout=10) as response:
+    with urlopen(Request(BASE + path, data=data, headers=authenticated_headers(headers)), timeout=10) as response:
         return json.load(response)
 
 

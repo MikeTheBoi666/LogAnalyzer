@@ -42,7 +42,9 @@ class TestRealtimeApi(unittest.TestCase):
         self.manager = RealtimeSessionManager(fixtures.RuntimeV3Tests.root, main_module._format_hybrid_events, self.spool)
         context = patch.object(main_module, '_REALTIME_MANAGER', self.manager)
         context.start(); self.addCleanup(context.stop)
-        self.client = TestClient(main_module.app)
+        auth = patch.dict("os.environ", {"LOG_ANALYZER_API_TOKEN": "a" * 64})
+        auth.start(); self.addCleanup(auth.stop)
+        self.client = TestClient(main_module.app, headers={"X-API-Token": "a" * 64})
         self.addCleanup(self.client.close)
         self.addCleanup(self.manager.stop_session, False)
         self.adapter = {'number': 5, 'device': r'\Device\NPF_{12345678-1234-1234-1234-123456789abc}',

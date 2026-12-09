@@ -24,3 +24,14 @@ collector/.collector.lock
 Log_Analyzer_*.zip
 # Synthetic, public-purpose fixture needed by tests and benchmarks.
 !validation_fixtures/test_conn.log
+# Temporary experimental reports
+/benchmark_*.json
+/iot*_comparison.json
+/iot*_evaluation.json
+/iot*_predictions.json
+/iot*_flow_labels.json
+/iot*.log.labeled
+/v3_threshold_sweep.json
+/sweep_v3_thresholds.py
+/batch_final.json
+/batch_locked.json

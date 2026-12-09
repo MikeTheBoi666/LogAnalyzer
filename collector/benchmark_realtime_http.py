@@ -11,11 +11,16 @@ from pathlib import Path
 import time
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
+
+if __package__:
+    from .api_auth import authenticated_headers
+else:
+    from api_auth import authenticated_headers
 import uuid
 
 
 def call(base, path, body=None, headers=None, timeout=30):
-    with urlopen(Request(base + path, data=body, headers=headers or {}), timeout=timeout) as response:
+    with urlopen(Request(base + path, data=body, headers=authenticated_headers(headers)), timeout=timeout) as response:
         return json.load(response)
 
 
@@ -67,7 +72,7 @@ def run(args):
     versions={v for a in batch['alerts'] for v in a.get('model_versions',[])}
     if not versions or any(not v.startswith('iforest-v3-') for v in versions):
         raise RuntimeError('Verifica che il batch usi v3 e che il dataset generi alert ML.')
-    form=urlencode({'mode':'http_push','local_subnets':args.subnet,'enable_br004':'false'}).encode()
+    form=urlencode({'mode':'http_push','local_subnets':args.subnet,'enable_br004':'true'}).encode()
     started=call(base,'/api/realtime/start',form,{'Content-Type':'application/x-www-form-urlencoded'})
     sid=started['session_id']; delivered={}; seen_ids={}; duplicate=0; ack_by_end=0; closed=[]
     anchor=time.monotonic(); wall=time.time()

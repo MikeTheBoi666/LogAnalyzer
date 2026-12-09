@@ -1,0 +1,297 @@
+{
+  "status": "PASS_HTTP_REPLAY",
+  "n01_http_replay_pass": true,
+  "scheduled_events": 30000,
+  "acknowledged_by_deadline": 30000,
+  "expected_alerts": 20,
+  "delivered_alerts": 20,
+  "missing_alerts": 0,
+  "unexpected_alerts": 0,
+  "duplicate_alerts_in_snapshot": 0,
+  "alerts_within_5_seconds": 20,
+  "fraction_within_5_seconds": 1.0,
+  "max_alert_latency_seconds": 1.9900424480438232,
+  "no_event_loss": true,
+  "batch_equivalent_alert_keys": true,
+  "statistics": {
+    "valid_events": 30000,
+    "invalid_rows": 0,
+    "accepted": 30000,
+    "late": 0,
+    "future": 0,
+    "processed_events": 30000,
+    "closed_windows": 10,
+    "hybrid_events": 20,
+    "buffered_events": 0,
+    "peak_buffered_events": 3050,
+    "open_windows": 0,
+    "failed": false,
+    "pending_unprocessed_on_stop": 0
+  },
+  "schema": "n01-http-replay-1",
+  "source_sha256": "8be5c07c250e2d7d47d8bcad5082144be28ea2cd1121f949be11765664086c3b",
+  "rate_events_per_second": 50,
+  "duration_seconds": 600,
+  "via_frontend_proxy": true,
+  "batch_model_versions": [
+    "iforest-v3-extended-development-1180a98d8f6391fcddd5c4c43ff4eab7c78f7e4d7c3c89b099ed0fb42be15e9d",
+    "iforest-v3-extended-development-ca5b70069f6921a81bd0a02c12264e75ac05217612e27e52291a87acc9fe3d0d"
+  ],
+  "realtime_model_versions": [
+    "iforest-v3-extended-development-1180a98d8f6391fcddd5c4c43ff4eab7c78f7e4d7c3c89b099ed0fb42be15e9d",
+    "iforest-v3-extended-development-ca5b70069f6921a81bd0a02c12264e75ac05217612e27e52291a87acc9fe3d0d"
+  ],
+  "windows": [
+    {
+      "window_start_epoch": 1796834220,
+      "window_end_epoch": 1796834280,
+      "event_count": 3000,
+      "network_windows": 1,
+      "host_windows": 1,
+      "behavioral_alerts": 3,
+      "hybrid_alerts": 2,
+      "ml_statistics": {
+        "host-outbound": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 0
+        },
+        "network": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 1
+        }
+      },
+      "partial_window": false,
+      "available_at_epoch": 1796834281.2956643
+    },
+    {
+      "window_start_epoch": 1796834160,
+      "window_end_epoch": 1796834220,
+      "event_count": 3000,
+      "network_windows": 1,
+      "host_windows": 1,
+      "behavioral_alerts": 3,
+      "hybrid_alerts": 2,
+      "ml_statistics": {
+        "host-outbound": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 0
+        },
+        "network": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 1
+        }
+      },
+      "partial_window": false,
+      "available_at_epoch": 1796834221.2452633
+    },
+    {
+      "window_start_epoch": 1796834100,
+      "window_end_epoch": 1796834160,
+      "event_count": 3000,
+      "network_windows": 1,
+      "host_windows": 1,
+      "behavioral_alerts": 3,
+      "hybrid_alerts": 2,
+      "ml_statistics": {
+        "host-outbound": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 0
+        },
+        "network": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 1
+        }
+      },
+      "partial_window": false,
+      "available_at_epoch": 1796834161.317694
+    },
+    {
+      "window_start_epoch": 1796834040,
+      "window_end_epoch": 1796834100,
+      "event_count": 3000,
+      "network_windows": 1,
+      "host_windows": 1,
+      "behavioral_alerts": 3,
+      "hybrid_alerts": 2,
+      "ml_statistics": {
+        "host-outbound": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 0
+        },
+        "network": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 1
+        }
+      },
+      "partial_window": false,
+      "available_at_epoch": 1796834101.3048882
+    },
+    {
+      "window_start_epoch": 1796833980,
+      "window_end_epoch": 1796834040,
+      "event_count": 3000,
+      "network_windows": 1,
+      "host_windows": 1,
+      "behavioral_alerts": 3,
+      "hybrid_alerts": 2,
+      "ml_statistics": {
+        "host-outbound": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 1
+        },
+        "network": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 1
+        }
+      },
+      "partial_window": false,
+      "available_at_epoch": 1796834041.1413252
+    },
+    {
+      "window_start_epoch": 1796833920,
+      "window_end_epoch": 1796833980,
+      "event_count": 3000,
+      "network_windows": 1,
+      "host_windows": 1,
+      "behavioral_alerts": 3,
+      "hybrid_alerts": 2,
+      "ml_statistics": {
+        "host-outbound": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 1
+        },
+        "network": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 1
+        }
+      },
+      "partial_window": false,
+      "available_at_epoch": 1796833981.16186
+    },
+    {
+      "window_start_epoch": 1796833860,
+      "window_end_epoch": 1796833920,
+      "event_count": 3000,
+      "network_windows": 1,
+      "host_windows": 1,
+      "behavioral_alerts": 3,
+      "hybrid_alerts": 2,
+      "ml_statistics": {
+        "host-outbound": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 1
+        },
+        "network": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 1
+        }
+      },
+      "partial_window": false,
+      "available_at_epoch": 1796833921.2470138
+    },
+    {
+      "window_start_epoch": 1796833800,
+      "window_end_epoch": 1796833860,
+      "event_count": 3000,
+      "network_windows": 1,
+      "host_windows": 1,
+      "behavioral_alerts": 3,
+      "hybrid_alerts": 2,
+      "ml_statistics": {
+        "host-outbound": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 0
+        },
+        "network": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 1
+        }
+      },
+      "partial_window": false,
+      "available_at_epoch": 1796833861.193227
+    },
+    {
+      "window_start_epoch": 1796833740,
+      "window_end_epoch": 1796833800,
+      "event_count": 3000,
+      "network_windows": 1,
+      "host_windows": 1,
+      "behavioral_alerts": 3,
+      "hybrid_alerts": 2,
+      "ml_statistics": {
+        "host-outbound": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 0
+        },
+        "network": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 1
+        }
+      },
+      "partial_window": false,
+      "available_at_epoch": 1796833801.2533529
+    },
+    {
+      "window_start_epoch": 1796833680,
+      "window_end_epoch": 1796833740,
+      "event_count": 3000,
+      "network_windows": 1,
+      "host_windows": 1,
+      "behavioral_alerts": 3,
+      "hybrid_alerts": 2,
+      "ml_statistics": {
+        "host-outbound": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 1
+        },
+        "network": {
+          "input_windows": 1,
+          "analyzed_windows": 1,
+          "skipped_windows": 0,
+          "alerts": 1
+        }
+      },
+      "partial_window": false,
+      "available_at_epoch": 1796833741.1992676
+    }
+  ],
+  "note": "Real HTTP replay; polling observation, no physical capture, rendering or DB latency. Session not persisted."
+}

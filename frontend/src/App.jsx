@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { apiFetch } from './apiAuth.js'
 import FileUpload from './components/FileUpload'
 import AlertsList from './components/AlertsList'
 import LogsTable from './components/LogsTable'
@@ -19,6 +20,7 @@ export default function App() {
   const [logs, setLogs] = useState([])
   const [alerts, setAlerts] = useState([])
   const [selectedIds, setSelectedIds] = useState([])
+  const [saveAlerts, setSaveAlerts] = useState(false)
   const [saveMessage, setSaveMessage] = useState('')
 
   // Dati salvati su PostgreSQL
@@ -32,14 +34,14 @@ export default function App() {
   const abortControllerRef = useRef(null)
 
   useEffect(() => {
-    fetch('/api/health')
+    apiFetch('/api/health')
       .then((response) => {
         if (!response.ok) throw new Error('API/database non pronti')
         return response.json()
       })
       .then((data) => {
         setStatus(`API attiva · database ${data.database}`)
-        return fetch('/api/logs')
+        return apiFetch('/api/logs')
       })
       .then((res) => (res && res.ok ? res.json() : null))
       .then((history) => {
@@ -71,6 +73,7 @@ export default function App() {
     setLogs([])
     setAlerts([])
     setSelectedIds([])
+    setSaveAlerts(false)
     setSaveMessage('')
 
     if (!localSubnets.trim()) {
@@ -88,7 +91,7 @@ export default function App() {
     formData.append('local_subnets', localSubnets.trim())
 
     try {
-      const response = await fetch('/api/analyze', {
+      const response = await apiFetch('/api/analyze', {
         method: 'POST',
         body: formData,
         signal: controller.signal,
@@ -145,18 +148,18 @@ export default function App() {
     if (isAnalyzing) return
     const selected = new Set(selectedIds)
     const logScelti = logs.filter((riga) => selected.has(riga.id))
-    if (logScelti.length === 0) return
+    if (logScelti.length === 0 && !(saveAlerts && alerts.length)) return
 
     setSaveMessage('Salvataggio in corso...')
     setHistoryMessage('')
 
     try {
-      const response = await fetch('/api/logs', {
+      const response = await apiFetch('/api/logs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           logs: logScelti,
-          alerts: alerts,
+          alerts: saveAlerts ? alerts : [],
         }),
       })
 
@@ -168,11 +171,7 @@ export default function App() {
       setSavedLogs(data.logs || [])
       setSavedAlerts(data.alerts || [])
 
-      if (data.inserted_logs === 0) {
-        setSaveMessage('I record selezionati sono già presenti nel database.')
-      } else {
-        setSaveMessage(`Salvati ${data.inserted_logs} nuovi record (e gli avvisi ibridi rilevati) su PostgreSQL.`)
-      }
+      setSaveMessage(`Salvataggio completato: ${data.inserted_logs} nuovi log.${saveAlerts ? ' Alert inclusi nella richiesta.' : ' Nessun alert inviato.'}`)
     } catch (err) {
       setSaveMessage(`Errore: ${err.message}`)
     }
@@ -189,7 +188,7 @@ export default function App() {
     setHistoryMessage('Eliminazione storico su PostgreSQL in corso...')
 
     try {
-      const response = await fetch('/api/logs', { method: 'DELETE' })
+      const response = await apiFetch('/api/logs', { method: 'DELETE' })
       const data = await response.json()
       if (!response.ok) {
         throw new Error(data.detail || 'Errore durante l’eliminazione dello storico')
@@ -304,15 +303,19 @@ export default function App() {
             onToggleSelectAll={toggleSelezionaTutti}
           />
 
-          {logs.length > 0 && (
+          {(logs.length > 0 || alerts.length > 0) && (
             <div className="save-bar">
+              <label className="checkbox-inline">
+                <input type="checkbox" checked={saveAlerts} disabled={isAnalyzing || alerts.length === 0} onChange={(e) => setSaveAlerts(e.target.checked)} />
+                Includi tutti gli alert disponibili
+              </label>
               <button
                 type="button"
                 className="upload-btn"
-                disabled={selectedIds.length === 0 || isAnalyzing}
+                disabled={isAnalyzing || (selectedIds.length === 0 && !(saveAlerts && alerts.length))}
                 onClick={salvaSelezionati}
               >
-                Salva log selezionati ({selectedIds.length})
+                Salva selezionati ({selectedIds.length} log{saveAlerts ? ` + ${alerts.length} alert` : ''})
               </button>
               {saveMessage && <span className="save-msg">{saveMessage}</span>}
             </div>

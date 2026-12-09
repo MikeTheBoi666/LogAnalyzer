@@ -1,0 +1,164 @@
+{
+  "dataset": "IoT-23 Capture 8-1",
+  "window_seconds": 60,
+  "subnets": [
+    "192.168.100.0/24"
+  ],
+  "flow_label_counts": {
+    "benign": 2181,
+    "malicious": 8222
+  },
+  "input_sha256": {
+    "iot8_v050_predictions.json": "46503a5348db6b6a9602e9eb3a4808450edd84eaea3a54691850bfcf0ded4520",
+    "iot8_flow_labels.json": "0fa78bd8ae4f5da9489bc4d5623225368a2dd938ea0e2cd4f6b6ef630b81452c"
+  },
+  "profiles": {
+    "network": {
+      "windows": 1438,
+      "positive": 1372,
+      "negative": 66,
+      "metrics": {
+        "isolation_forest": {
+          "TP": 748,
+          "FP": 0,
+          "FN": 624,
+          "TN": 66,
+          "precision": 1.0,
+          "recall": 0.5451895043731778,
+          "f1": 0.7056603773584905,
+          "false_positive_rate": 0.0
+        },
+        "hybrid_union": {
+          "TP": 748,
+          "FP": 0,
+          "FN": 624,
+          "TN": 66,
+          "precision": 1.0,
+          "recall": 0.5451895043731778,
+          "f1": 0.7056603773584905,
+          "false_positive_rate": 0.0
+        },
+        "behavioral_rule": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 1372,
+          "TN": 66,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0
+        },
+        "both_detectors": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 1372,
+          "TN": 66,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0
+        }
+      }
+    },
+    "host-outbound-all": {
+      "windows": 1440,
+      "positive": 1372,
+      "negative": 68,
+      "metrics": {
+        "isolation_forest": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 1372,
+          "TN": 68,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0
+        },
+        "hybrid_union": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 1372,
+          "TN": 68,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0
+        },
+        "behavioral_rule": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 1372,
+          "TN": 68,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0
+        },
+        "both_detectors": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 1372,
+          "TN": 68,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0
+        }
+      }
+    },
+    "host-outbound-target": {
+      "windows": 1438,
+      "positive": 1372,
+      "negative": 66,
+      "metrics": {
+        "isolation_forest": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 1372,
+          "TN": 66,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0
+        },
+        "hybrid_union": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 1372,
+          "TN": 66,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0
+        },
+        "behavioral_rule": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 1372,
+          "TN": 66,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0
+        },
+        "both_detectors": {
+          "TP": 0,
+          "FP": 0,
+          "FN": 1372,
+          "TN": 66,
+          "precision": null,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0
+        }
+      }
+    }
+  },
+  "limitations": [
+    "Window positive if at least one included flow is malicious; negative if all flows benign.",
+    "Counts and alert window keys aligned with exported summary and labels; original conn.log not available for per-flow alignment.",
+    "Only alert scores exported; ROC-AUC cannot be calculated from these files.",
+    "Capture 8 not used in threshold sweep; training provenance not independently verified here."
+  ]
+}

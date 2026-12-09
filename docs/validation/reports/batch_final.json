@@ -1,0 +1,47 @@
+{
+  "N02": [
+    {
+      "run": 1,
+      "seconds": 2.6309483999993972,
+      "valid_events": 10000,
+      "invalid_rows": 0,
+      "pass": true
+    },
+    {
+      "run": 2,
+      "seconds": 1.2083351999990555,
+      "valid_events": 10000,
+      "invalid_rows": 0,
+      "pass": true
+    },
+    {
+      "run": 3,
+      "seconds": 1.1067882999996073,
+      "valid_events": 10000,
+      "invalid_rows": 0,
+      "pass": true
+    },
+    {
+      "run": 4,
+      "seconds": 1.1470525000004272,
+      "valid_events": 10000,
+      "invalid_rows": 0,
+      "pass": true
+    },
+    {
+      "run": 5,
+      "seconds": 1.2336419999992358,
+      "valid_events": 10000,
+      "invalid_rows": 0,
+      "pass": true
+    }
+  ],
+  "N04": {
+    "valid_events": 9500,
+    "invalid_rows": 500,
+    "pass": true
+  },
+  "history_unchanged": true,
+  "pass": true,
+  "note": "Authenticated HTTP proxy; synthetic input; no concurrent history changes allowed; no save or delete performed. No rendering or persistence timing."
+}

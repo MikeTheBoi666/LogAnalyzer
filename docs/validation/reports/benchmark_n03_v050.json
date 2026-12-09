@@ -1,0 +1,11 @@
+{
+  "NFR": "N03 - Maintainability",
+  "adapter": "GzipInputAdapter",
+  "identical_input": true,
+  "identical_summary": true,
+  "identical_alerts": true,
+  "identical_ml_statistics": true,
+  "valid_events": 10041,
+  "hybrid_events": 14,
+  "pass": true
+}

@@ -16,7 +16,7 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
   const [networkAuthorized, setNetworkAuthorized] = useState(false)
   const interfaces = (snapshot.capture_interfaces || []).filter((item) => captureScope === 'network' || item.host_ip)
   const chosenInterface = interfaces.find((item) => item.key === captureInterface)
-  const [br004, setBr004] = useState(false)
+  const [br004, setBr004] = useState(true)
   const [ready, setReady] = useState(false)
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')

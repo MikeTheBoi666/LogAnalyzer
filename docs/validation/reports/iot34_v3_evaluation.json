@@ -1,0 +1,396 @@
+{
+  "schema": "iforest-v3-calibration-1",
+  "input": "/tmp/iot34_v3/conn.log",
+  "source_sha256": "f084a396b013be58ee8ff54cbdcfe8c666183f955409082e703d96dcc0014666",
+  "config_sha256": "f9fba14c9ca90a4c464ba3915f352667dd6face2da14d10613120e00d80e013c",
+  "labels_sha256": "ba1bd167b6f71fac6a04e5e4a071941c72cc3ab529f5b6ac3e1733d499b17aad",
+  "profiles": {
+    "network": {
+      "total_windows": 1355,
+      "eligible_windows": 1355,
+      "methods": {
+        "core_raw_ml": {
+          "threshold": 0.0,
+          "flagged": 914,
+          "flagged_ratio": 0.6745387453874538,
+          "metrics_common": {
+            "TP": 536,
+            "FP": 378,
+            "FN": 230,
+            "TN": 211,
+            "precision": 0.5864332603938731,
+            "recall": 0.6997389033942559,
+            "f1": 0.638095238095238,
+            "false_positive_rate": 0.6417657045840407
+          },
+          "roc_auc_common": 0.5206882488795896
+        },
+        "core_raw_hybrid": {
+          "threshold": 0.0,
+          "flagged": 914,
+          "flagged_ratio": 0.6745387453874538,
+          "metrics_common": {
+            "TP": 536,
+            "FP": 378,
+            "FN": 230,
+            "TN": 211,
+            "precision": 0.5864332603938731,
+            "recall": 0.6997389033942559,
+            "f1": 0.638095238095238,
+            "false_positive_rate": 0.6417657045840407
+          }
+        },
+        "core_raw_hybrid_BR004": {
+          "threshold": 0.0,
+          "flagged": 991,
+          "flagged_ratio": 0.7313653136531365,
+          "metrics_common": {
+            "TP": 613,
+            "FP": 378,
+            "FN": 153,
+            "TN": 211,
+            "precision": 0.6185671039354188,
+            "recall": 0.8002610966057441,
+            "f1": 0.6977803073420603,
+            "false_positive_rate": 0.6417657045840407
+          }
+        },
+        "core_calibrated_ml": {
+          "threshold": 0.004905954798652079,
+          "flagged": 880,
+          "flagged_ratio": 0.6494464944649446,
+          "metrics_common": {
+            "TP": 503,
+            "FP": 377,
+            "FN": 263,
+            "TN": 212,
+            "precision": 0.571590909090909,
+            "recall": 0.6566579634464752,
+            "f1": 0.6111786148238153,
+            "false_positive_rate": 0.6400679117147708
+          },
+          "roc_auc_common": 0.5206882488795896
+        },
+        "core_calibrated_hybrid": {
+          "threshold": 0.004905954798652079,
+          "flagged": 880,
+          "flagged_ratio": 0.6494464944649446,
+          "metrics_common": {
+            "TP": 503,
+            "FP": 377,
+            "FN": 263,
+            "TN": 212,
+            "precision": 0.571590909090909,
+            "recall": 0.6566579634464752,
+            "f1": 0.6111786148238153,
+            "false_positive_rate": 0.6400679117147708
+          }
+        },
+        "core_calibrated_hybrid_BR004": {
+          "threshold": 0.004905954798652079,
+          "flagged": 958,
+          "flagged_ratio": 0.7070110701107011,
+          "metrics_common": {
+            "TP": 581,
+            "FP": 377,
+            "FN": 185,
+            "TN": 212,
+            "precision": 0.6064718162839249,
+            "recall": 0.758485639686684,
+            "f1": 0.6740139211136891,
+            "false_positive_rate": 0.6400679117147708
+          }
+        },
+        "extended_raw_ml": {
+          "threshold": 0.0,
+          "flagged": 579,
+          "flagged_ratio": 0.4273062730627306,
+          "metrics_common": {
+            "TP": 564,
+            "FP": 15,
+            "FN": 202,
+            "TN": 574,
+            "precision": 0.9740932642487047,
+            "recall": 0.7362924281984334,
+            "f1": 0.8386617100371747,
+            "false_positive_rate": 0.025466893039049237
+          },
+          "roc_auc_common": 0.9416788201447779
+        },
+        "extended_raw_hybrid": {
+          "threshold": 0.0,
+          "flagged": 579,
+          "flagged_ratio": 0.4273062730627306,
+          "metrics_common": {
+            "TP": 564,
+            "FP": 15,
+            "FN": 202,
+            "TN": 574,
+            "precision": 0.9740932642487047,
+            "recall": 0.7362924281984334,
+            "f1": 0.8386617100371747,
+            "false_positive_rate": 0.025466893039049237
+          }
+        },
+        "extended_raw_hybrid_BR004": {
+          "threshold": 0.0,
+          "flagged": 600,
+          "flagged_ratio": 0.44280442804428044,
+          "metrics_common": {
+            "TP": 585,
+            "FP": 15,
+            "FN": 181,
+            "TN": 574,
+            "precision": 0.975,
+            "recall": 0.7637075718015666,
+            "f1": 0.8565153733528551,
+            "false_positive_rate": 0.025466893039049237
+          }
+        },
+        "extended_calibrated_ml": {
+          "threshold": 0.032849276380992,
+          "flagged": 357,
+          "flagged_ratio": 0.26346863468634685,
+          "metrics_common": {
+            "TP": 350,
+            "FP": 7,
+            "FN": 416,
+            "TN": 582,
+            "precision": 0.9803921568627451,
+            "recall": 0.45691906005221933,
+            "f1": 0.6233303650934996,
+            "false_positive_rate": 0.011884550084889643
+          },
+          "roc_auc_common": 0.9416788201447779
+        },
+        "extended_calibrated_hybrid": {
+          "threshold": 0.032849276380992,
+          "flagged": 357,
+          "flagged_ratio": 0.26346863468634685,
+          "metrics_common": {
+            "TP": 350,
+            "FP": 7,
+            "FN": 416,
+            "TN": 582,
+            "precision": 0.9803921568627451,
+            "recall": 0.45691906005221933,
+            "f1": 0.6233303650934996,
+            "false_positive_rate": 0.011884550084889643
+          }
+        },
+        "extended_calibrated_hybrid_BR004": {
+          "threshold": 0.032849276380992,
+          "flagged": 440,
+          "flagged_ratio": 0.3247232472324723,
+          "metrics_common": {
+            "TP": 433,
+            "FP": 7,
+            "FN": 333,
+            "TN": 582,
+            "precision": 0.9840909090909091,
+            "recall": 0.5652741514360313,
+            "f1": 0.7180762852404643,
+            "false_positive_rate": 0.011884550084889643
+          }
+        }
+      },
+      "positive": 766,
+      "negative": 589,
+      "evaluated_labeled_windows": 1355
+    },
+    "host-outbound": {
+      "total_windows": 1356,
+      "eligible_windows": 1356,
+      "methods": {
+        "core_raw_ml": {
+          "threshold": 0.0,
+          "flagged": 16,
+          "flagged_ratio": 0.011799410029498525,
+          "metrics_common": {
+            "TP": 16,
+            "FP": 0,
+            "FN": 750,
+            "TN": 590,
+            "precision": 1.0,
+            "recall": 0.020887728459530026,
+            "f1": 0.04092071611253197,
+            "false_positive_rate": 0.0
+          },
+          "roc_auc_common": 0.9253462849050759
+        },
+        "core_raw_hybrid": {
+          "threshold": 0.0,
+          "flagged": 16,
+          "flagged_ratio": 0.011799410029498525,
+          "metrics_common": {
+            "TP": 16,
+            "FP": 0,
+            "FN": 750,
+            "TN": 590,
+            "precision": 1.0,
+            "recall": 0.020887728459530026,
+            "f1": 0.04092071611253197,
+            "false_positive_rate": 0.0
+          }
+        },
+        "core_raw_hybrid_BR004": {
+          "threshold": 0.0,
+          "flagged": 219,
+          "flagged_ratio": 0.16150442477876106,
+          "metrics_common": {
+            "TP": 219,
+            "FP": 0,
+            "FN": 547,
+            "TN": 590,
+            "precision": 1.0,
+            "recall": 0.2859007832898172,
+            "f1": 0.4446700507614213,
+            "false_positive_rate": 0.0
+          }
+        },
+        "core_calibrated_ml": {
+          "threshold": -0.04164415780094888,
+          "flagged": 149,
+          "flagged_ratio": 0.10988200589970501,
+          "metrics_common": {
+            "TP": 148,
+            "FP": 1,
+            "FN": 618,
+            "TN": 589,
+            "precision": 0.9932885906040269,
+            "recall": 0.19321148825065274,
+            "f1": 0.32349726775956283,
+            "false_positive_rate": 0.001694915254237288
+          },
+          "roc_auc_common": 0.9253462849050759
+        },
+        "core_calibrated_hybrid": {
+          "threshold": -0.04164415780094888,
+          "flagged": 149,
+          "flagged_ratio": 0.10988200589970501,
+          "metrics_common": {
+            "TP": 148,
+            "FP": 1,
+            "FN": 618,
+            "TN": 589,
+            "precision": 0.9932885906040269,
+            "recall": 0.19321148825065274,
+            "f1": 0.32349726775956283,
+            "false_positive_rate": 0.001694915254237288
+          }
+        },
+        "core_calibrated_hybrid_BR004": {
+          "threshold": -0.04164415780094888,
+          "flagged": 294,
+          "flagged_ratio": 0.2168141592920354,
+          "metrics_common": {
+            "TP": 293,
+            "FP": 1,
+            "FN": 473,
+            "TN": 589,
+            "precision": 0.9965986394557823,
+            "recall": 0.3825065274151436,
+            "f1": 0.5528301886792453,
+            "false_positive_rate": 0.001694915254237288
+          }
+        },
+        "extended_raw_ml": {
+          "threshold": 0.0,
+          "flagged": 112,
+          "flagged_ratio": 0.08259587020648967,
+          "metrics_common": {
+            "TP": 21,
+            "FP": 91,
+            "FN": 745,
+            "TN": 499,
+            "precision": 0.1875,
+            "recall": 0.02741514360313316,
+            "f1": 0.04783599088838269,
+            "false_positive_rate": 0.15423728813559323
+          },
+          "roc_auc_common": 0.7533278753816879
+        },
+        "extended_raw_hybrid": {
+          "threshold": 0.0,
+          "flagged": 114,
+          "flagged_ratio": 0.084070796460177,
+          "metrics_common": {
+            "TP": 23,
+            "FP": 91,
+            "FN": 743,
+            "TN": 499,
+            "precision": 0.20175438596491227,
+            "recall": 0.030026109660574413,
+            "f1": 0.05227272727272727,
+            "false_positive_rate": 0.15423728813559323
+          }
+        },
+        "extended_raw_hybrid_BR004": {
+          "threshold": 0.0,
+          "flagged": 322,
+          "flagged_ratio": 0.2374631268436578,
+          "metrics_common": {
+            "TP": 231,
+            "FP": 91,
+            "FN": 535,
+            "TN": 499,
+            "precision": 0.717391304347826,
+            "recall": 0.30156657963446476,
+            "f1": 0.42463235294117646,
+            "false_positive_rate": 0.15423728813559323
+          }
+        },
+        "extended_calibrated_ml": {
+          "threshold": 0.023653435426287617,
+          "flagged": 35,
+          "flagged_ratio": 0.025811209439528023,
+          "metrics_common": {
+            "TP": 8,
+            "FP": 27,
+            "FN": 758,
+            "TN": 563,
+            "precision": 0.22857142857142856,
+            "recall": 0.010443864229765013,
+            "f1": 0.019975031210986267,
+            "false_positive_rate": 0.04576271186440678
+          },
+          "roc_auc_common": 0.7533278753816879
+        },
+        "extended_calibrated_hybrid": {
+          "threshold": 0.023653435426287617,
+          "flagged": 39,
+          "flagged_ratio": 0.028761061946902654,
+          "metrics_common": {
+            "TP": 12,
+            "FP": 27,
+            "FN": 754,
+            "TN": 563,
+            "precision": 0.3076923076923077,
+            "recall": 0.015665796344647518,
+            "f1": 0.02981366459627329,
+            "false_positive_rate": 0.04576271186440678
+          }
+        },
+        "extended_calibrated_hybrid_BR004": {
+          "threshold": 0.023653435426287617,
+          "flagged": 247,
+          "flagged_ratio": 0.18215339233038347,
+          "metrics_common": {
+            "TP": 220,
+            "FP": 27,
+            "FN": 546,
+            "TN": 563,
+            "precision": 0.8906882591093117,
+            "recall": 0.28720626631853785,
+            "f1": 0.43435340572556763,
+            "false_positive_rate": 0.04576271186440678
+          }
+        }
+      },
+      "positive": 766,
+      "negative": 590,
+      "evaluated_labeled_windows": 1356
+    }
+  },
+  "note": "Development comparison; thresholds fixed using calibration only. Unlabeled flags are not false positives."
+}

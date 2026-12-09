@@ -31,9 +31,11 @@ from app.pcap_converter import (
     is_pcap_filename,
 )
 from app.input_adapter import select_log_input
+from app.api_auth import ApiTokenMiddleware
 from app.realtime_manager import RealtimeSessionManager, MAX_CHUNK_BYTES
 
-app = FastAPI(title="Log Analyzer API", version="0.4.0")
+app = FastAPI(title="Log Analyzer API", version="1.0.0")
+app.add_middleware(ApiTokenMiddleware)
 
 # Nel container Docker corrisponde a /app/models; in locale a backend/models
 MODEL_DIR = Path(__file__).resolve().parents[1] / "models"
@@ -309,7 +311,7 @@ def health():
 def info():
     return {
         "project": "Log Analyzer",
-        "version": "0.4.0",
+        "version": "1.0.0",
         "scope": "multi-host and network-level traffic analysis",
         "detection_engine": "hybrid (behavioral rules + dual isolation forest models)",
         "supported_formats": [".log", ".json", ".pcap", ".pcapng"],

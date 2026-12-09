@@ -1,0 +1,28 @@
+{
+  "schema": "iforest-v3-development-1",
+  "note": "Experimental selection using labeled IoT-23 Capture 20 and Capture 34. Not independently validated. Metrics assume BR004 enabled. Original unlabeled calibration retained separately.",
+  "selection_criterion": "Maximize arithmetic mean of per-capture F1 with FPR <= 0.05 in each capture",
+  "sweep_sha256": "385620b42ccb7492c0aa69f0fbc546ce54c42f2b0150d86026bc92c4d73cdaa3",
+  "development_sessions": [
+    {
+      "id": "iot20",
+      "sha256": "f95582326ca7b46a0bd162dd7c32366e2754be767f5ce16ec5c9cfd82beaa925",
+      "labels_sha256": "803a84de324e13f5e57dcfcb234965e481d4a3f75ffa2c1e21ab71c37eb3c949"
+    },
+    {
+      "id": "iot34",
+      "sha256": "f084a396b013be58ee8ff54cbdcfe8c666183f955409082e703d96dcc0014666",
+      "labels_sha256": "ba1bd167b6f71fac6a04e5e4a071941c72cc3ab529f5b6ac3e1733d499b17aad"
+    }
+  ],
+  "thresholds": {
+    "network/extended": {
+      "model_sha256": "b4b1d6ece6ab6f4599bd35ece189f032043b64b838929edd52ffeb4d395a6737",
+      "threshold": 0.012228052807477297
+    },
+    "host-outbound/extended": {
+      "model_sha256": "efe37fdf1046043403f9ae1f2772e6d836d75bc6ba18af0cc795aeec0a822e9a",
+      "threshold": 0.0791135902386716
+    }
+  }
+}

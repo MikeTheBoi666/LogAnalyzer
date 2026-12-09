@@ -1,0 +1,571 @@
+{
+  "schema": "experimental-iforest-v3-1",
+  "input": "/tmp/iot20_v3/conn.log",
+  "source_sha256": "f95582326ca7b46a0bd162dd7c32366e2754be767f5ce16ec5c9cfd82beaa925",
+  "labels_sha256": "803a84de324e13f5e57dcfcb234965e481d4a3f75ffa2c1e21ab71c37eb3c949",
+  "subnets": [
+    "192.168.100.0/24"
+  ],
+  "valid_events": 3209,
+  "invalid_rows": 0,
+  "notes": [
+    "Development comparison only; no fitting or threshold changes.",
+    "Unknown labels excluded; same eligible labeled windows for all methods.",
+    "Unlabeled alerts are not confirmed false positives.",
+    "BR004 experimental only; scope/direction windows are separate."
+  ],
+  "profiles": {
+    "network": {
+      "total_windows": 1380,
+      "ml_eligible": 1380,
+      "ml_excluded": 0,
+      "model_sha256": {
+        "v1": "622eca6456d3bd69adfda9aa3607b04d37bb776f5658f6691f7b9f44498a5fe6",
+        "v2": "9a9558cff9ea5b230959f828d53bfba47ad8c1a455bfd59268ddb0fdc54b0946",
+        "v3_core": "71301c1614b437c366b14134d66247fcc99248227a0809a38f4eb21dc1f6f15c",
+        "v3_extended": "b4b1d6ece6ab6f4599bd35ece189f032043b64b838929edd52ffeb4d395a6737"
+      },
+      "imputed_values_by_feature": {
+        "v3_core": {
+          "connection_count": 0,
+          "unique_dst_ips": 0,
+          "unique_dst_ports": 0,
+          "max_unique_ports_single_dst_ip": 0,
+          "max_unique_dst_ips_single_port": 0,
+          "destination_concentration": 0
+        },
+        "v3_extended": {
+          "connection_count": 0,
+          "unique_dst_ips": 0,
+          "unique_dst_ports": 0,
+          "max_unique_ports_single_dst_ip": 0,
+          "max_unique_dst_ips_single_port": 0,
+          "failed_connection_ratio": 1375,
+          "syn_only_ratio": 1375,
+          "mean_duration": 34,
+          "std_duration": 34,
+          "mean_bytes_sent": 34,
+          "mean_bytes_received": 34,
+          "bytes_sent_received_ratio": 34,
+          "destination_concentration": 0,
+          "interarrival_time_mean": 727,
+          "interarrival_time_std": 1048
+        }
+      },
+      "methods": {
+        "v1": {
+          "flagged_common": 1367,
+          "flagged_ratio_common": 0.9905797101449275,
+          "flagged_all_windows": 1367,
+          "metrics_common": {
+            "TP": 3,
+            "FP": 1364,
+            "FN": 2,
+            "TN": 11,
+            "precision": 0.0021945866861741038,
+            "recall": 0.6,
+            "f1": 0.004373177842565598,
+            "false_positive_rate": 0.992
+          },
+          "roc_auc_common": 0.30356363636363637
+        },
+        "v2": {
+          "flagged_common": 1257,
+          "flagged_ratio_common": 0.9108695652173913,
+          "flagged_all_windows": 1257,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 1257,
+            "FN": 5,
+            "TN": 118,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.9141818181818182
+          },
+          "roc_auc_common": 0.007854545454545454
+        },
+        "v3_core": {
+          "flagged_common": 744,
+          "flagged_ratio_common": 0.5391304347826087,
+          "flagged_all_windows": 744,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 744,
+            "FN": 5,
+            "TN": 631,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.5410909090909091
+          },
+          "roc_auc_common": 0.09367272727272727
+        },
+        "v3_extended": {
+          "flagged_common": 50,
+          "flagged_ratio_common": 0.036231884057971016,
+          "flagged_all_windows": 50,
+          "metrics_common": {
+            "TP": 5,
+            "FP": 45,
+            "FN": 0,
+            "TN": 1330,
+            "precision": 0.1,
+            "recall": 1.0,
+            "f1": 0.18181818181818182,
+            "false_positive_rate": 0.03272727272727273
+          },
+          "roc_auc_common": 0.9906909090909091
+        },
+        "baseline_rules": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1375,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "BR004": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1375,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "baseline_plus_BR004": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1375,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "hybrid_v1": {
+          "flagged_common": 1367,
+          "flagged_ratio_common": 0.9905797101449275,
+          "flagged_all_windows": 1367,
+          "metrics_common": {
+            "TP": 3,
+            "FP": 1364,
+            "FN": 2,
+            "TN": 11,
+            "precision": 0.0021945866861741038,
+            "recall": 0.6,
+            "f1": 0.004373177842565598,
+            "false_positive_rate": 0.992
+          }
+        },
+        "hybrid_v1_BR004": {
+          "flagged_common": 1367,
+          "flagged_ratio_common": 0.9905797101449275,
+          "flagged_all_windows": 1367,
+          "metrics_common": {
+            "TP": 3,
+            "FP": 1364,
+            "FN": 2,
+            "TN": 11,
+            "precision": 0.0021945866861741038,
+            "recall": 0.6,
+            "f1": 0.004373177842565598,
+            "false_positive_rate": 0.992
+          }
+        },
+        "hybrid_v2": {
+          "flagged_common": 1257,
+          "flagged_ratio_common": 0.9108695652173913,
+          "flagged_all_windows": 1257,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 1257,
+            "FN": 5,
+            "TN": 118,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.9141818181818182
+          }
+        },
+        "hybrid_v2_BR004": {
+          "flagged_common": 1257,
+          "flagged_ratio_common": 0.9108695652173913,
+          "flagged_all_windows": 1257,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 1257,
+            "FN": 5,
+            "TN": 118,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.9141818181818182
+          }
+        },
+        "hybrid_v3_core": {
+          "flagged_common": 744,
+          "flagged_ratio_common": 0.5391304347826087,
+          "flagged_all_windows": 744,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 744,
+            "FN": 5,
+            "TN": 631,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.5410909090909091
+          }
+        },
+        "hybrid_v3_core_BR004": {
+          "flagged_common": 744,
+          "flagged_ratio_common": 0.5391304347826087,
+          "flagged_all_windows": 744,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 744,
+            "FN": 5,
+            "TN": 631,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.5410909090909091
+          }
+        },
+        "hybrid_v3_extended": {
+          "flagged_common": 50,
+          "flagged_ratio_common": 0.036231884057971016,
+          "flagged_all_windows": 50,
+          "metrics_common": {
+            "TP": 5,
+            "FP": 45,
+            "FN": 0,
+            "TN": 1330,
+            "precision": 0.1,
+            "recall": 1.0,
+            "f1": 0.18181818181818182,
+            "false_positive_rate": 0.03272727272727273
+          }
+        },
+        "hybrid_v3_extended_BR004": {
+          "flagged_common": 50,
+          "flagged_ratio_common": 0.036231884057971016,
+          "flagged_all_windows": 50,
+          "metrics_common": {
+            "TP": 5,
+            "FP": 45,
+            "FN": 0,
+            "TN": 1330,
+            "precision": 0.1,
+            "recall": 1.0,
+            "f1": 0.18181818181818182,
+            "false_positive_rate": 0.03272727272727273
+          }
+        }
+      },
+      "labeled_windows": 1380,
+      "unknown_windows": 0,
+      "evaluated_labeled_windows": 1380,
+      "positive": 5,
+      "negative": 1375,
+      "excluded_positive": 0,
+      "excluded_negative": 0
+    },
+    "host-outbound": {
+      "total_windows": 1381,
+      "ml_eligible": 1381,
+      "ml_excluded": 0,
+      "model_sha256": {
+        "v1": "c7ef4249035090e1b25a699f169c9666c9a58b6408536d3d9e67e9c82b901876",
+        "v2": "24c618f583577798e6afcb88d48141d94a39fa1df2208ab955ab5e4240099402",
+        "v3_core": "394066bdc3a356d0520d18584ecc7350b80421a3fda69ee73e35246b9e4b87c2",
+        "v3_extended": "efe37fdf1046043403f9ae1f2772e6d836d75bc6ba18af0cc795aeec0a822e9a"
+      },
+      "imputed_values_by_feature": {
+        "v3_core": {
+          "connection_count": 0,
+          "unique_dst_ips": 0,
+          "unique_dst_ports": 0,
+          "max_unique_ports_single_dst_ip": 0,
+          "max_unique_dst_ips_single_port": 0,
+          "destination_concentration": 0
+        },
+        "v3_extended": {
+          "connection_count": 0,
+          "unique_dst_ips": 0,
+          "unique_dst_ports": 0,
+          "max_unique_ports_single_dst_ip": 0,
+          "max_unique_dst_ips_single_port": 0,
+          "failed_connection_ratio": 1376,
+          "syn_only_ratio": 1376,
+          "mean_duration": 35,
+          "std_duration": 35,
+          "mean_bytes_sent": 35,
+          "mean_bytes_received": 35,
+          "bytes_sent_received_ratio": 35,
+          "destination_concentration": 0,
+          "interarrival_time_mean": 728,
+          "interarrival_time_std": 1049
+        }
+      },
+      "methods": {
+        "v1": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1376,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "roc_auc_common": 0.5509447674418605
+        },
+        "v2": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1376,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "roc_auc_common": 0.5553052325581396
+        },
+        "v3_core": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1376,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          },
+          "roc_auc_common": 0.5876453488372093
+        },
+        "v3_extended": {
+          "flagged_common": 37,
+          "flagged_ratio_common": 0.026792179580014484,
+          "flagged_all_windows": 37,
+          "metrics_common": {
+            "TP": 2,
+            "FP": 35,
+            "FN": 3,
+            "TN": 1341,
+            "precision": 0.05405405405405406,
+            "recall": 0.4,
+            "f1": 0.09523809523809523,
+            "false_positive_rate": 0.025436046511627907
+          },
+          "roc_auc_common": 0.9031976744186047
+        },
+        "baseline_rules": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1376,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "BR004": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1376,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "baseline_plus_BR004": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1376,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "hybrid_v1": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1376,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "hybrid_v1_BR004": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1376,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "hybrid_v2": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1376,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "hybrid_v2_BR004": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1376,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "hybrid_v3_core": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1376,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "hybrid_v3_core_BR004": {
+          "flagged_common": 0,
+          "flagged_ratio_common": 0.0,
+          "flagged_all_windows": 0,
+          "metrics_common": {
+            "TP": 0,
+            "FP": 0,
+            "FN": 5,
+            "TN": 1376,
+            "precision": null,
+            "recall": 0.0,
+            "f1": 0.0,
+            "false_positive_rate": 0.0
+          }
+        },
+        "hybrid_v3_extended": {
+          "flagged_common": 37,
+          "flagged_ratio_common": 0.026792179580014484,
+          "flagged_all_windows": 37,
+          "metrics_common": {
+            "TP": 2,
+            "FP": 35,
+            "FN": 3,
+            "TN": 1341,
+            "precision": 0.05405405405405406,
+            "recall": 0.4,
+            "f1": 0.09523809523809523,
+            "false_positive_rate": 0.025436046511627907
+          }
+        },
+        "hybrid_v3_extended_BR004": {
+          "flagged_common": 37,
+          "flagged_ratio_common": 0.026792179580014484,
+          "flagged_all_windows": 37,
+          "metrics_common": {
+            "TP": 2,
+            "FP": 35,
+            "FN": 3,
+            "TN": 1341,
+            "precision": 0.05405405405405406,
+            "recall": 0.4,
+            "f1": 0.09523809523809523,
+            "false_positive_rate": 0.025436046511627907
+          }
+        }
+      },
+      "labeled_windows": 1381,
+      "unknown_windows": 0,
+      "evaluated_labeled_windows": 1381,
+      "positive": 5,
+      "negative": 1376,
+      "excluded_positive": 0,
+      "excluded_negative": 0
+    }
+  }
+}

@@ -20,6 +20,11 @@ import uuid
 import webbrowser
 from urllib.request import Request, urlopen
 
+if __package__:
+    from .api_auth import authenticated_headers
+else:
+    from api_auth import authenticated_headers
+
 ROOT = Path(__file__).resolve().parents[1]
 BASE = 'http://127.0.0.1:8000/api/realtime'
 LOCK = ROOT / 'collector' / '.collector.lock'
@@ -33,7 +38,7 @@ def http(path, data=None, sid=None, content_type='application/json'):
     if data is not None: headers['Content-Type'] = content_type
     if sid:
         headers['X-Realtime-Session'] = sid
-    with urlopen(Request(BASE + path, data=data, headers=headers), timeout=5) as res:
+    with urlopen(Request(BASE + path, data=data, headers=authenticated_headers(headers)), timeout=5) as res:
         return json.load(res)
 
 

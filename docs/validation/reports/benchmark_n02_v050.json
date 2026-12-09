@@ -1,0 +1,86 @@
+{
+  "benchmark": "NFR N02 - batch processing",
+  "measurement_boundary": {
+    "parse": "file ingestion and normalization",
+    "features": "file ingestion, normalization, network/host feature extraction",
+    "full": "complete Python Analysis Layer, two ML models, rules and correlation",
+    "excluded": [
+      "HTTP upload",
+      "React rendering",
+      "PostgreSQL persistence"
+    ]
+  },
+  "source": "/validation_fixtures/test_conn.log",
+  "records": 10000,
+  "subnets": [
+    "192.0.2.0/24"
+  ],
+  "warmups": 1,
+  "runs": 5,
+  "results": {
+    "parse": {
+      "runs": 5,
+      "seconds": [
+        0.15954,
+        0.154195,
+        0.148079,
+        0.158289,
+        0.146194
+      ],
+      "median_seconds": 0.154195,
+      "min_seconds": 0.146194,
+      "max_seconds": 0.15954,
+      "approx_p95_seconds": 0.15954,
+      "all_runs_within_limit": true,
+      "seconds_limit": 60.0,
+      "last_run_details": {
+        "valid_events": 10000,
+        "invalid_rows": 0
+      }
+    },
+    "features": {
+      "runs": 5,
+      "seconds": [
+        0.416505,
+        0.371525,
+        0.505107,
+        0.381134,
+        0.376143
+      ],
+      "median_seconds": 0.381134,
+      "min_seconds": 0.371525,
+      "max_seconds": 0.505107,
+      "approx_p95_seconds": 0.505107,
+      "all_runs_within_limit": true,
+      "seconds_limit": 60.0,
+      "last_run_details": {
+        "valid_events": 10000,
+        "invalid_rows": 0,
+        "network_windows": 120,
+        "host_windows": 120
+      }
+    },
+    "full": {
+      "runs": 5,
+      "seconds": [
+        0.429427,
+        0.552623,
+        0.439918,
+        0.468484,
+        0.531509
+      ],
+      "median_seconds": 0.468484,
+      "min_seconds": 0.429427,
+      "max_seconds": 0.552623,
+      "approx_p95_seconds": 0.552623,
+      "all_runs_within_limit": true,
+      "seconds_limit": 60.0,
+      "last_run_details": {
+        "valid_events": 10000,
+        "invalid_rows": 0,
+        "hybrid_events": 14
+      }
+    }
+  },
+  "note": "Repeated input lines are benchmark fixtures, not a representative network dataset."
+}

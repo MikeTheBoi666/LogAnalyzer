@@ -1,3 +1,5 @@
+import { apiFetch } from './apiAuth.js'
+
 // Same-origin API: the existing Vite/Nginx proxy forwards /api to FastAPI.
 export async function requestJSON(url, options = {}, timeoutMs = 8000) {
   const controller = new AbortController()
@@ -7,7 +9,7 @@ export async function requestJSON(url, options = {}, timeoutMs = 8000) {
   else external?.addEventListener('abort', abort, { once: true })
   const timer = setTimeout(abort, timeoutMs)
   try {
-    const response = await fetch(url, { ...options, signal: controller.signal, cache: 'no-store' })
+    const response = await apiFetch(url, { ...options, signal: controller.signal, cache: 'no-store' })
     let data
     try { data = await response.json() } catch { throw new Error(`Risposta API non JSON (HTTP ${response.status})`) }
     if (!response.ok) {

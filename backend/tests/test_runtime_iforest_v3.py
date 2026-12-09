@@ -124,6 +124,46 @@ class RuntimeV3Tests(unittest.TestCase):
             self.assertEqual(result['ml_statistics'][p]['alerts'],len(expected['alerts']))
         self.assertFalse(any('BR-004' in a['rule_ids'] for a in result['alerts']))
 
+    def test_development_config_selects_extended_for_both_profiles(self):
+        rows = self.rows['host-outbound']
+        names = list(v3.FEATURE_SETS['extended'])
+        prep = {'features': names, 'medians': {n: 1.0 for n in names},
+                'missing_indicators': [], 'training_missing': {n: 0 for n in names}, 'vector_order': names}
+        model = IsolationForest(n_estimators=10, random_state=42, contamination=.05).fit(v3.transform(rows, prep))
+        bundle = {'schema': v3.SCHEMA, 'profile': 'host-outbound', 'variant': 'extended',
+                  'window_seconds': 60, 'sklearn_version': sklearn.__version__, 'preprocessor': prep, 'model': model}
+        path = self.root / v3.DEVELOPMENT_PROFILES['host-outbound'][0]
+        joblib.dump(bundle, path)
+        config = {'schema': v3.DEVELOPMENT_SCHEMA, 'thresholds': {
+            'network/extended': {**self.cfg['thresholds']['network/extended'], 'threshold': .012},
+            'host-outbound/extended': {'model_sha256': hashlib.sha256(path.read_bytes()).hexdigest(), 'threshold': .079}}}
+        (self.root/'iforest_v3_development.json').write_text(json.dumps(config))
+        from backend.app.analysis.detection.strategies import CalibratedDetection
+        from backend.app.analysis.realtime.realtime_service import RealtimeService
+        with patch.dict('os.environ', {'LOG_ANALYZER_V3_CONFIG': 'development'}):
+            strategy = CalibratedDetection(self.root)
+            realtime = RealtimeService(self.subnet, self.root, enable_br004=True)
+            batch = analyze_network_log(self.path, self.subnet, self.root, ml_mode='v3', enable_br004=True)
+            for profile in v3.DEVELOPMENT_PROFILES:
+                loaded, threshold, digest, version = strategy.models[profile]
+                self.assertEqual(loaded['variant'], 'extended')
+                self.assertIn('-development-', version)
+                self.assertEqual(threshold, config['thresholds'][profile+'/extended']['threshold'])
+                self.assertEqual(realtime.models[profile][1:], strategy.models[profile][1:])
+                expected = strategy.detect(profile, self.rows[profile])
+                self.assertEqual(batch['ml_statistics'][profile]['alerts'], len(expected['alerts']))
+        with patch.dict('os.environ', {'LOG_ANALYZER_V3_CONFIG': 'baseline'}):
+            self.assertEqual(CalibratedDetection(self.root).models['host-outbound'][0]['variant'], 'core')
+
+    def test_development_selection_missing_or_invalid_fails(self):
+        with TemporaryDirectory() as tmp:
+            with patch.dict('os.environ', {'LOG_ANALYZER_V3_CONFIG': 'development'}):
+                with self.assertRaises(FileNotFoundError):
+                    v3.load_calibration(tmp)
+            with patch.dict('os.environ', {'LOG_ANALYZER_V3_CONFIG': 'invalid'}):
+                with self.assertRaisesRegex(ValueError, 'LOG_ANALYZER_V3_CONFIG'):
+                    v3.load_calibration(tmp)
+
     def test_missing_config_fails_without_fallback(self):
         with TemporaryDirectory() as tmp:
             with self.assertRaises(FileNotFoundError):

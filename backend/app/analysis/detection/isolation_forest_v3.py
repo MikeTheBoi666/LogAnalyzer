@@ -5,6 +5,7 @@ No dependency on training or validation modules. Load trusted local artifacts on
 from hashlib import sha256
 from io import BytesIO
 import json
+import os
 from math import isfinite
 from pathlib import Path
 
@@ -16,10 +17,13 @@ from backend.app.analysis.detection.isolation_forest import FEATURE_NAMES
 
 SCHEMA = 'experimental-iforest-v3-1'
 CALIBRATION_SCHEMA = 'iforest-v3-calibration-1'
+DEVELOPMENT_SCHEMA = 'iforest-v3-development-1'
 CORE = (*CANDIDATE_FEATURE_NAMES[:5], 'destination_concentration')
 FEATURE_SETS = {'core': CORE, 'extended': CANDIDATE_FEATURE_NAMES}
 PROFILES = {'host-outbound': ('host_outbound_iforest_v3_core.joblib', 'core'),
             'network': ('network_iforest_v3_extended.joblib', 'extended')}
+DEVELOPMENT_PROFILES = {**PROFILES,
+                        'host-outbound': ('host_outbound_iforest_v3_extended.joblib', 'extended')}
 
 
 def eligible_window(window):
@@ -53,12 +57,14 @@ def transform(rows, prep):
 
 def load_calibrated_model(model_dir, profile, config):
     """Validate the model digest BEFORE loading the trusted joblib artifact."""
-    filename, variant = PROFILES[profile]
+    schema = config.get('schema')
+    if schema not in (CALIBRATION_SCHEMA, DEVELOPMENT_SCHEMA):
+        raise ValueError('Invalid v3 threshold schema')
+    profiles = DEVELOPMENT_PROFILES if schema == DEVELOPMENT_SCHEMA else PROFILES
+    filename, variant = profiles[profile]
     path = Path(model_dir) / filename
     data = path.read_bytes()
     digest = sha256(data).hexdigest()
-    if config.get('schema') != CALIBRATION_SCHEMA:
-        raise ValueError('Invalid v3 calibration schema')
     record = config['thresholds'][f'{profile}/{variant}']
     threshold = record['threshold']
     if record['model_sha256'] != digest:
@@ -85,14 +91,23 @@ def load_calibrated_model(model_dir, profile, config):
         raise ValueError(f'Invalid v3 feature order/preprocessing: {path}')
     # Identity incorporates both model and threshold, for persistence/deduplication.
     identity = sha256(f'{digest}:{float(threshold).hex()}'.encode()).hexdigest()
-    return bundle, float(threshold), digest, f'iforest-v3-{variant}-calibrated-{identity}'
+    source = 'development' if schema == DEVELOPMENT_SCHEMA else 'calibrated'
+    return bundle, float(threshold), digest, f'iforest-v3-{variant}-{source}-{identity}'
 
 
 def load_calibration(model_dir):
-    path = Path(model_dir) / 'iforest_v3_calibration.json'
+    selection = os.getenv('LOG_ANALYZER_V3_CONFIG', 'baseline')
+    choices = {
+        'baseline': ('iforest_v3_calibration.json', CALIBRATION_SCHEMA),
+        'development': ('iforest_v3_development.json', DEVELOPMENT_SCHEMA),
+    }
+    if selection not in choices:
+        raise ValueError('LOG_ANALYZER_V3_CONFIG must be baseline or development')
+    filename, schema = choices[selection]
+    path = Path(model_dir) / filename
     config = json.loads(path.read_text(encoding='utf-8-sig'))
-    if config.get('schema') != CALIBRATION_SCHEMA:
-        raise ValueError('Invalid v3 calibration schema')
+    if config.get('schema') != schema:
+        raise ValueError('Invalid v3 threshold schema')
     return config
 
 

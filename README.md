@@ -1,4 +1,4 @@
-# Log Analyzer (v0.4.0 release candidate)
+# Log Analyzer — v1.0.0 release candidate
 
 **Group 39 — Software Architecture and Pattern Design**
 
@@ -62,25 +62,26 @@ Git Bash / macOS / Linux:
 
 Impostare le credenziali del database (`POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`) nel file `.env`, sostituendo la password di esempio con una password propria. Non pubblicare il file su Git.
 
-Per utilizzare la configurazione v3 calibrata anche nell'analisi batch, impostare inoltre:
+Per riprodurre la configurazione validata, impostare inoltre (anche in un `.env` già esistente):
 
 ```dotenv
 LOG_ANALYZER_ML_MODE=v3
-LOG_ANALYZER_BR004=0
+LOG_ANALYZER_V3_CONFIG=development
+LOG_ANALYZER_BR004=1
 ```
 
-Il real-time utilizza i profili v3 calibrati; la variabile `LOG_ANALYZER_ML_MODE` seleziona il modello batch (in assenza della variabile, il default previsto da Compose è v1). BR-004 resta sperimentale e disattivata per l'uso ordinario.
+Compose e `.env.example` selezionano v3, profili Extended e BR-004 abilitata. Il real-time usa v3 e la checkbox BR-004, inizialmente selezionata; i client API devono inviare esplicitamente `enable_br004=true` per riprodurre questa configurazione. Il profilo `baseline` e BR-004 disabilitata rimangono opzioni sperimentali di confronto. Gli script standalone possono avere default diversi. Generare anche il token privato richiesto nella sezione 9 prima di avviare i container.
 
 Prima dell'avvio verificare che `backend/models/` contenga gli artefatti v3 autorizzati e coerenti tra loro:
 
 ```text
 backend/models/
-├── host_outbound_iforest_v3_core.joblib
+├── host_outbound_iforest_v3_extended.joblib
 ├── network_iforest_v3_extended.joblib
-└── iforest_v3_calibration.json
+└── iforest_v3_development.json
 ```
 
-Utilizzare gli artefatti forniti dal gruppo. La configurazione di calibrazione deve corrispondere agli hash dei modelli, senza rinominarli o sostituirli arbitrariamente. Il backend usa scikit-learn 1.7.2. Per l'eventuale modalità batch v1 occorrono anche i due modelli v1 indicati nella sezione 5.
+Utilizzare gli artefatti forniti dal gruppo. La configurazione selezionata deve corrispondere agli hash dei modelli, senza rinominarli o sostituirli arbitrariamente. Il backend usa scikit-learn 1.7.2. Per l'eventuale modalità batch v1 occorrono anche i due modelli v1 indicati nella sezione 5.
 
 ### 1.3 Primo avvio dei container
 
@@ -97,12 +98,12 @@ Su Windows, se necessario, creare prima la directory condivisa per i log in moda
 New-Item -ItemType Directory -Force realtime_spool
 ```
 
-Aprire la dashboard all'indirizzo **http://localhost:5173**.
+Aprire la dashboard all'indirizzo **http://localhost:5173** e inserire il token API locale configurato in `.env`.
 
 | Servizio | Tecnologia | Indirizzo |
 | --- | --- | --- |
 | Dashboard | React + Nginx | http://localhost:5173 |
-| Backend API | FastAPI + Zeek 9.0.2 | http://localhost:8000 |
+| Backend API | FastAPI + Zeek | http://localhost:8000 |
 | Verifica stato | API e database | http://localhost:8000/api/health |
 | Documentazione API | Swagger UI | http://localhost:8000/docs |
 | Database | PostgreSQL 17 | `db:5432` (rete Docker interna) |
@@ -147,7 +148,7 @@ La modalità batch consente di analizzare un file esistente senza avviare alcuna
 3. Selezionare o trascinare un file supportato nell'area di upload.
 4. Attendere l'elaborazione automatica e consultare il riepilogo, gli alert e la tabella delle connessioni.
 5. Aprire il dettaglio delle evidenze per comprendere la regola o il modello che ha generato una segnalazione.
-6. Selezionare i log da conservare e premere **Salva log selezionati**. Gli alert associati all'analisi vengono salvati insieme ai log selezionati.
+6. Selezionare i log da conservare. Attivare **Includi tutti gli alert disponibili** soltanto se si desidera salvarli; premere **Salva selezionati**. Nessun salvataggio automatico al semplice upload.
 
 ### Formati supportati
 
@@ -186,7 +187,7 @@ Dopo aver configurato l'agente (sezione 1.4):
 4. Selezionare **PC Windows (cattura automatica)** come sorgente dati.
 5. Selezionare l'ambito di monitoraggio: **Singolo PC** oppure **Rete locale (traffico visibile)**. Per la rete locale confermare di essere autorizzati a monitorare le subnet indicate.
 6. Selezionare l'interfaccia di cattura Windows (ad esempio Wi-Fi o Ethernet), verificando nome e IPv4. L'inventario aggiornato usa numeri progressivi propri dell'applicazione e il GUID della scheda: i numeri possono non coincidere con quelli di `dumpcap -D`. Le interfacce senza IPv4 sono utilizzabili nella modalità rete, ad esempio per un adattatore dedicato al mirroring.
-7. Lasciare **BR-004 sperimentale** disattivata per l'uso ordinario.
+7. Lasciare **BR-004 sperimentale** selezionata per riprodurre la configurazione validata; disattivarla soltanto per confronti espliciti.
 8. Premere **Avvia monitoraggio** e autorizzare Npcap se Windows richiede l'elevazione. Non occorre digitare comandi per avviare la singola acquisizione.
 9. Utilizzare normalmente la rete e consultare le statistiche, le connessioni e gli alert.
 10. Premere **Arresta monitoraggio** per terminare la sessione. Salvare i record e gli alert desiderati prima di avviare una nuova sessione.
@@ -237,7 +238,7 @@ Il replay invia 3.500 connessioni sintetiche, con timestamp aggiornati. Non è u
 
 ## 4. Storico dei risultati
 
-In batch, selezionare i record di interesse e utilizzare **Salva log selezionati**. In real-time, selezionare le connessioni recenti, scegliere eventualmente **Includi tutti gli alert disponibili** e utilizzare **Salva selezionati**. Gli alert disponibili possono essere salvati anche senza selezionare connessioni.
+In batch e real-time, selezionare i record di interesse, scegliere eventualmente **Includi tutti gli alert disponibili** (inizialmente deselezionata) e utilizzare **Salva selezionati**. Gli alert disponibili possono essere salvati anche senza selezionare connessioni.
 
 La scheda **Storico salvati** mostra i dati persistiti in PostgreSQL. L'azione di eliminazione richiede conferma e cancella i record e gli alert salvati. L'arresto ordinario di Docker non cancella il volume del database.
 
@@ -277,10 +278,10 @@ La configurazione v3 usa due profili calibrati separatamente:
 
 | Profilo | Modello |
 | --- | --- |
-| Host-outbound | `host_outbound_iforest_v3_core.joblib` — 6 feature |
+| Host-outbound | `host_outbound_iforest_v3_extended.joblib` — 15 feature candidate |
 | Network | `network_iforest_v3_extended.joblib` — 15 feature candidate |
 
-La configurazione `iforest_v3_calibration.json` conserva le soglie e gli hash dei modelli. I profili v1 (`host_outbound_iforest.joblib`, `network_iforest.joblib`) rimangono disponibili per compatibilità batch; i v2 (`host_outbound_iforest_v2.joblib`, `network_iforest_v2.joblib`) sono utilizzabili per confronti offline tramite `python -m backend.validation.compare_v1_v2`.
+La configurazione `iforest_v3_development.json` conserva le soglie selezionate sui dataset di sviluppo IoT-23 Capture 20 e 34 e gli hash dei modelli. `iforest_v3_calibration.json` conserva la calibrazione originale (host Core, network Extended) per rollback e confronti. I profili v1 (`host_outbound_iforest.joblib`, `network_iforest.joblib`) rimangono disponibili per compatibilità batch; i v2 (`host_outbound_iforest_v2.joblib`, `network_iforest_v2.joblib`) sono utilizzabili per confronti offline tramite `python -m backend.validation.compare_v1_v2`.
 
 Gli alert statistici e comportamentali della stessa finestra e dello stesso ambito vengono correlati in un evento ibrido. L'anomaly score v3 rappresenta il margine positivo rispetto alla soglia calibrata; non è una probabilità di attacco. Gli alert conservano evidenze e informazioni sulla versione del modello. PostgreSQL contiene le tabelle `saved_logs` e `saved_alerts`, con i dettagli degli alert in JSONB. Gli identificativi favoriscono la deduplicazione dei salvataggi.
 
@@ -290,7 +291,7 @@ Gli alert statistici e comportamentali della stessa finestra e dello stesso ambi
 - **Strategy:** `backend/app/analysis/detection/strategies.py` espone `DetectionStrategy.detect()`, con implementazioni legacy e v3. `HybridDetector` applica la stessa correlazione e le stesse regole in batch e real-time.
 - Il servizio batch costituisce una facade funzionale; il manager real-time è condiviso per processo, senza imporre un Singleton a livello di classe. Il frontend usa polling, non Observer push.
 
-La relazione PDF e il registro delle modifiche accompagnano questa revisione. I dataset privati e i report sperimentali originali restano da conservare separatamente dall'applicazione; gli script di training e valutazione sono mantenuti.
+Il registro delle modifiche e [il dossier di validazione](docs/validation/README.md) accompagnano questa revisione. Conservare separatamente i dataset privati autorizzati; gli script di training e valutazione sono mantenuti.
 
 ### 5.2 API principali
 
@@ -314,7 +315,7 @@ Gli endpoint interni `/api/realtime/interfaces` e `/api/realtime/collector` coor
 Con i container avviati e aggiornati:
 
 ```bash
-docker compose exec backend python -m unittest discover -s tests -t . -p "test_*.py" -v
+docker compose exec -e LOG_ANALYZER_V3_CONFIG=baseline backend python -m unittest discover -s tests -t . -p "test_*.py" -v
 ```
 
 Test mirati per il motore e le API real-time:
@@ -337,7 +338,7 @@ Verifica Zeek:
 docker compose exec backend zeek --version
 ```
 
-La suite è stata estesa rispetto alla v0.3.0. I risultati unitari non sostituiscono le verifiche di acquisizione Npcap, streaming Zeek, API, database e dashboard sul sistema di destinazione. Eseguire la suite sulla revisione effettiva prima della consegna.
+Sulla v0.5.1 sono stati dichiarati superati 215 test backend, 12 collector e 6 frontend (233 distinti). La suite backend viene eseguita con la configurazione baseline per le fixture storiche; il benchmark HTTP verifica il profilo development effettivo. I risultati unitari non sostituiscono le verifiche di acquisizione Npcap, streaming Zeek, API, database e dashboard sul sistema di destinazione. Eseguire la suite sulla revisione effettiva prima della consegna.
 
 ### 6.2 NFR e prestazioni misurate
 
@@ -380,20 +381,20 @@ New-Item -ItemType Directory -Force validation_results
 docker compose cp backend:/tmp/n01_replay.json validation_results/n01_replay.json
 ```
 
-Per la verifica aggiuntiva attraverso il proxy HTTP del frontend, arrestare prima eventuali sessioni e configurare il batch con v3 e BR-004 disattivata:
+Per il benchmark integrato attraverso il proxy HTTP del frontend, arrestare prima eventuali sessioni e configurare il batch con v3, development e BR-004 abilitata:
 
 ```powershell
 python collector/benchmark_realtime_http.py --input validation_fixtures/test_conn.log --subnet 192.0.2.0/24 --via-frontend --output validation_results/n01_http.json
 ```
 
-Questo secondo benchmark è predisposto ma il suo esito non è documentato qui: deve essere eseguito e verificato sul sistema di destinazione. Non misura il rendering del browser né la cattura fisica.
+Il benchmark v0.5.1 autenticato ha ottenuto PASS: 30.000 eventi, 20/20 alert entro 5 s dalla chiusura della finestra, massimo 1,817 s. N02 HTTP v0.5.0: mediana 1,124 s per 10.000 eventi; N04: 9.500 validi e 500 righe scartate. Consultare [evidenze e limiti](docs/validation/README.md). Ripetere i test sul tag finale. Non sono inclusi rendering, cattura fisica o persistenza.
 
 ## 7. Risoluzione dei problemi
 
 | Problema | Controllo |
 | --- | --- |
 | Dashboard non raggiungibile | Docker Desktop attivo, `docker compose ps`, porte 5173/8000 disponibili |
-| Errore API/database | Consultare `http://localhost:8000/api/health`, credenziali `.env` e log del backend |
+| Errore API/database | Verificare `/api/health` con token, credenziali `.env` e log del backend |
 | Modello non disponibile / errore 503 | Verificare artefatti v3, calibrazione e volume `backend/models` |
 | Agente Windows non connesso | Verificare che l'agente sia attivo; riavviarlo con l'installer se necessario |
 | Interfaccia assente | Verificare lo stato della scheda Windows, Npcap e l'inventario; una scheda elencata può non essere supportata da Npcap |
@@ -406,7 +407,7 @@ Diagnostica PowerShell:
 
 ```powershell
 docker compose logs --tail 100 backend
-Invoke-RestMethod http://localhost:8000/api/realtime/status | ConvertTo-Json -Depth 6
+python -c "from collector.benchmark_realtime_http import call; import json; print(json.dumps(call('http://127.0.0.1:8000','/api/realtime/status'),indent=2))"
 Get-Content .\collector\.collector-agent.log -Tail 80
 ```
 
@@ -464,10 +465,16 @@ Condividere codice, configurazioni di esempio, test, fixture autorizzate e artef
 
 ## 9. Limiti e sicurezza
 
-- Applicazione destinata all'esecuzione locale e didattica: non esporre direttamente gli endpoint a Internet. Non è predisposta per autenticazione pubblica, TLS o hardening di produzione.
+- Applicazione destinata all'esecuzione locale e didattica: non esporre direttamente gli endpoint a Internet. Usa un token amministratore locale; non è predisposta per TLS, account multipli o hardening di produzione.
 - Acquisire esclusivamente traffico e log per i quali si dispone delle necessarie autorizzazioni. La modalità rete richiede conferma esplicita nella dashboard.
 - Il parser batch supporta IPv4/IPv6; la cattura automatica Windows descritta qui è limitata al traffico IPv4. Non è prevista gestione specifica delle VLAN taggate o del monitor mode Wi-Fi.
 - La copertura dell'intera LAN dipende dal punto di cattura. L'assenza di log di un host non dimostra che l'host sia inattivo o privo di anomalie.
 - Le finestre real-time si basano sui timestamp Zeek. La tolleranza di un secondo è stata verificata nel replay, ma non validata per tutte le condizioni di acquisizione fisica; controllare gli eventi tardivi.
-- I modelli v3 non sono stati ricalibrati sul traffico di una LAN completa. Una segnalazione indica un comportamento da approfondire e non dimostra un attacco.
-- Il benchmark N01 del motore è superato; restano da documentare il benchmark HTTP sulla revisione finale, le verifiche complete di acquisizione live multi-host e la gestione delle richieste UAC nel sistema Windows di destinazione.
+- La selezione delle soglie è sperimentale. Su Capture 8, indipendente dalla selezione, F1 network 70,57%, F1 host 0%; il modello host non ha rilevato le finestre malevole. Una segnalazione indica un comportamento da approfondire e non dimostra un attacco; l’assenza di alert non garantisce sicurezza.
+- N01 HTTP è superato sulla v0.5.1; restano separate le verifiche di acquisizione live multi-host, rendering e UAC. N02/N04 HTTP sono stati misurati prima dell’autenticazione. Il tag finale richiede test di regressione e controllo delle dipendenze.
+
+### Autenticazione API locale
+
+Prima di avviare Docker Compose, genera un token privato con `python -c "import secrets; print(secrets.token_hex(32))"` e inseriscilo in `.env` come `LOG_ANALYZER_API_TOKEN=<valore generato>` (senza virgolette). Non committare `.env`. Tutti gli endpoint `/api/` richiedono l'header `X-API-Token`; in assenza di configurazione restituiscono 503, con credenziali assenti o errate 401. La dashboard richiede il token all'accesso e lo mantiene solo in memoria; il collector e gli script HTTP lo leggono dall'ambiente o dal file `.env` locale. Dopo una modifica del token ricreare il backend e accedere nuovamente alla dashboard. L'uscita dalla dashboard non interrompe una sessione di monitoraggio eventualmente attiva.
+
+Le chiamate HTTP dirette richiedono l'header `X-API-Token`; gli script collector inclusi lo impostano automaticamente. Il contratto OpenAPI rimane consultabile, ma le chiamate devono essere autenticate. Il deployment è destinato a localhost: non esporre le porte su reti esterne senza HTTPS e adeguati controlli di accesso. Il token condiviso non implementa ruoli, account individuali o revoca per singolo utente.

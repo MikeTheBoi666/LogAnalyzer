@@ -206,7 +206,9 @@ class TestApiIntegration(unittest.TestCase):
             "alerts_by_key": {},
         }
         self.last_connection = None
-        self.client = TestClient(main_module.app)
+        auth = patch.dict("os.environ", {"LOG_ANALYZER_API_TOKEN": "a" * 64})
+        auth.start(); self.addCleanup(auth.stop)
+        self.client = TestClient(main_module.app, headers={"X-API-Token": "a" * 64})
 
     def _fake_connect(self):
         self.last_connection = _FakeConnection(self.db_store)
