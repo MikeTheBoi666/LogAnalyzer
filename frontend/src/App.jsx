@@ -244,7 +244,7 @@ export default function App() {
             setActiveTab('storico')
           }}
         >
-          Storico salvati ({savedLogs.length})
+          Storico salvati ({savedLogs.length + savedAlerts.length})
         </button>
       </nav>
 

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import AlertsList from './AlertsList'
 import LogsTable from './LogsTable'
 
@@ -9,7 +9,16 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
   const [rtState, setRtState] = useState(null)
   const [uiError, setUiError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [selectedIds, setSelectedIds] = useState([])
   const [saveMessage, setSaveMessage] = useState('')
+
+  // Tiene traccia degli ID deselezionati manualmente per non perderli durante il polling live
+  const deselectedIdsRef = useRef(new Set())
+
+  function syncSelectionWithEvents(events) {
+    const validIds = (events || []).map((riga) => riga.id)
+    setSelectedIds(validIds.filter((id) => !deselectedIdsRef.current.has(id)))
+  }
 
   async function fetchStatus() {
     try {
@@ -17,6 +26,7 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
       if (res.ok) {
         const data = await res.json()
         setRtState(data)
+        syncSelectionWithEvents(data.recent_events || [])
       }
     } catch {
       // Ignora errori transitori durante il polling
@@ -39,6 +49,8 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
     e.preventDefault()
     setUiError('')
     setSaveMessage('')
+    deselectedIdsRef.current = new Set()
+    setSelectedIds([])
 
     if (!localSubnets || !localSubnets.trim()) {
       setUiError('Inserisci almeno una subnet locale in formato CIDR (es. 172.19.0.0/16).')
@@ -62,6 +74,7 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
         throw new Error(data.detail || 'Impossibile avviare il monitoraggio real-time.')
       }
       setRtState(data)
+      syncSelectionWithEvents(data.recent_events || [])
     } catch (err) {
       setUiError(err.message || 'Errore di comunicazione con il backend.')
     } finally {
@@ -79,6 +92,7 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
         throw new Error(data.detail || 'Errore durante l’arresto della sessione.')
       }
       setRtState(data)
+      syncSelectionWithEvents(data.recent_events || [])
     } catch (err) {
       setUiError(err.message || 'Errore durante l’arresto.')
     } finally {
@@ -86,36 +100,65 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
     }
   }
 
-  async function salvaAlertLive() {
-    const liveAlerts = rtState?.alerts || []
-    if (liveAlerts.length === 0) return
+  const recentEvents = rtState?.recent_events || []
+  const liveAlerts = rtState?.alerts || []
 
-    setSaveMessage('Salvataggio alert su PostgreSQL in corso...')
+  function toggleSelezione(id) {
+    if (selectedIds.includes(id)) {
+      deselectedIdsRef.current.add(id)
+      setSelectedIds(selectedIds.filter((item) => item !== id))
+    } else {
+      deselectedIdsRef.current.delete(id)
+      setSelectedIds([...selectedIds, id])
+    }
+  }
+
+  function toggleSelezionaTutti() {
+    if (selectedIds.length === recentEvents.length) {
+      deselectedIdsRef.current = new Set(recentEvents.map((riga) => riga.id))
+      setSelectedIds([])
+    } else {
+      deselectedIdsRef.current = new Set()
+      setSelectedIds(recentEvents.map((riga) => riga.id))
+    }
+  }
+
+  async function salvaSelezionati() {
+    if (isSubmitting) return
+    const logScelti = recentEvents.filter((riga) => selectedIds.includes(riga.id))
+    if (logScelti.length === 0) return
+
+    setSaveMessage('Salvataggio in corso...')
     try {
-      const res = await fetch('/api/logs', {
+      const response = await fetch('/api/logs', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          logs: [],
+          logs: logScelti,
           alerts: liveAlerts,
         }),
       })
-      const data = await res.json()
-      if (!res.ok) {
-        throw new Error(data.detail || 'Errore durante il salvataggio degli alert.')
+
+      const data = await response.json()
+      if (!response.ok) {
+        throw new Error(data.detail || 'Errore durante il salvataggio nel database')
       }
+
       if (onHistoryUpdated) {
         onHistoryUpdated(data.logs || [], data.alerts || [])
       }
-      setSaveMessage(`Salvati ${liveAlerts.length} alert ibridi su PostgreSQL.`)
+
+      if (data.inserted_logs === 0) {
+        setSaveMessage('I record selezionati sono già presenti nel database.')
+      } else {
+        setSaveMessage(`Salvati ${data.inserted_logs} nuovi record (e gli avvisi ibridi rilevati) su PostgreSQL.`)
+      }
     } catch (err) {
       setSaveMessage(`Errore: ${err.message}`)
     }
   }
 
   const stats = rtState?.statistics || {}
-  const liveAlerts = rtState?.alerts || []
-  const recentEvents = rtState?.recent_events || []
   const hasSessionData = Boolean(rtState && rtState.mode !== 'idle')
 
   return (
@@ -204,22 +247,27 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
 
       <AlertsList alerts={liveAlerts} />
 
-      {hasSessionData && !isRunning && liveAlerts.length === 0 && (
-        <p className="subnet-hint">
-          Nessun alert rilevato in questa sessione: il pulsante di salvataggio su PostgreSQL compare solo in presenza di anomalie.
-        </p>
-      )}
+      <LogsTable
+        logs={recentEvents}
+        title="Ultimi eventi osservati in tempo reale"
+        selectedIds={selectedIds}
+        onToggleSelect={toggleSelezione}
+        onToggleSelectAll={toggleSelezionaTutti}
+      />
 
-      {liveAlerts.length > 0 && (
+      {recentEvents.length > 0 && (
         <div className="save-bar">
-          <button type="button" className="upload-btn" onClick={salvaAlertLive}>
-            Salva alert real-time su PostgreSQL ({liveAlerts.length})
+          <button
+            type="button"
+            className="upload-btn"
+            disabled={selectedIds.length === 0 || isSubmitting}
+            onClick={salvaSelezionati}
+          >
+            Salva log selezionati ({selectedIds.length})
           </button>
           {saveMessage && <span className="save-msg">{saveMessage}</span>}
         </div>
       )}
-
-      <LogsTable logs={recentEvents} title="Ultimi eventi osservati in tempo reale" />
     </section>
   )
 }
