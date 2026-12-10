@@ -15,6 +15,8 @@ Applicazione web per l'analisi del traffico di rete a livello di singolo host e 
 - [Risoluzione dei problemi](#7-risoluzione-dei-problemi)
 - [Arresto e collaborazione](#8-arresto-e-collaborazione)
 - [Limiti e sicurezza](#9-limiti-e-sicurezza)
+- [Evidenze di validazione](#10-evidenze-di-validazione)
+- [Evoluzione del progetto](#11-evoluzione-del-progetto)
 
 ## 1. Requisiti e installazione
 
@@ -291,7 +293,7 @@ Gli alert statistici e comportamentali della stessa finestra e dello stesso ambi
 - **Strategy:** `backend/app/analysis/detection/strategies.py` espone `DetectionStrategy.detect()`, con implementazioni legacy e v3. `HybridDetector` applica la stessa correlazione e le stesse regole in batch e real-time.
 - Il servizio batch costituisce una facade funzionale; il manager real-time è condiviso per processo, senza imporre un Singleton a livello di classe. Il frontend usa polling, non Observer push.
 
-Il registro delle modifiche e [il dossier di validazione](docs/validation/README.md) accompagnano questa revisione. Conservare separatamente i dataset privati autorizzati; gli script di training e valutazione sono mantenuti.
+Le sezioni [Evidenze di validazione](#10-evidenze-di-validazione) ed [Evoluzione del progetto](#11-evoluzione-del-progetto) documentano questa revisione. Conservare separatamente i dataset privati autorizzati; gli script di training e valutazione sono mantenuti.
 
 ### 5.2 API principali
 
@@ -387,7 +389,7 @@ Per il benchmark integrato attraverso il proxy HTTP del frontend, arrestare prim
 python collector/benchmark_realtime_http.py --input validation_fixtures/test_conn.log --subnet 192.0.2.0/24 --via-frontend --output validation_results/n01_http.json
 ```
 
-Il benchmark v0.5.1 autenticato ha ottenuto PASS: 30.000 eventi, 20/20 alert entro 5 s dalla chiusura della finestra, massimo 1,817 s. N02 HTTP v0.5.0: mediana 1,124 s per 10.000 eventi; N04: 9.500 validi e 500 righe scartate. Consultare [evidenze e limiti](docs/validation/README.md). Ripetere i test sul tag finale. Non sono inclusi rendering, cattura fisica o persistenza.
+Il benchmark v0.5.1 autenticato ha ottenuto PASS: 30.000 eventi, 20/20 alert entro 5 s dalla chiusura della finestra, massimo 1,817 s. N02 HTTP v0.5.0: mediana 1,124 s per 10.000 eventi; N04: 9.500 validi e 500 righe scartate. Consultare [evidenze e limiti](#10-evidenze-di-validazione). Ripetere i test sul tag finale. Non sono inclusi rendering, cattura fisica o persistenza.
 
 ## 7. Risoluzione dei problemi
 
@@ -476,3 +478,61 @@ Condividere codice, configurazioni di esempio, test, fixture autorizzate e artef
 ### Accesso locale e protezione degli endpoint
 
 La dashboard si apre direttamente, senza credenziali applicative. Le porte pubblicate da Compose sono limitate a `127.0.0.1`; PostgreSQL rimane sulla rete interna Docker e richiede le proprie credenziali. Questa restrizione riduce l’esposizione dalla rete, ma non autentica i client locali (inclusi altri processi e richieste provenienti dal browser). Non pubblicare le porte su reti esterne. Il requisito N05 relativo agli endpoint autenticati non è soddisfatto in questa configurazione; resta verificabile il salvataggio selettivo dei log. Per un deployment condiviso serve un controllo di accesso adeguato.
+
+
+## 10. Evidenze di validazione
+
+I [report sperimentali](docs/validation/reports/) conservano le misure delle versioni v0.5.0, v0.5.1 e della release candidate con autenticazione. Sono evidenze storiche: non costituiscono nuove misure della versione senza token. Registrare ambiente, hardware e versioni delle dipendenze in occasione delle verifiche finali.
+
+| Requisito | Evidenza | Esito e perimetro |
+| --- | --- | --- |
+| N01 | `benchmark_n01_http_v051.json` | PASS: 50 eventi/s per 600 s, 30.000 eventi senza perdite, 20/20 alert entro 5 s dalla chiusura nominale della finestra; massimo 1,817 s. Equivalenza delle chiavi degli alert batch e real-time. Proxy HTTP autenticato, esclusi cattura fisica, rendering e persistenza. |
+| N02 | `benchmark_n02_v050.json`, `benchmark_batch_http_v050.json`, `batch_locked.json` | PASS: 10.000 eventi, cinque esecuzioni. Mediana Analysis Layer 0,468484 s; mediana HTTP v0.5.0 1,124106 s; massimo HTTP v0.5.0 2,593575 s. Con dipendenze bloccate e autenticazione: 5/5, mediana 1,151 s, massimo 3,144 s. |
+| N03 | `benchmark_n03_v050.json` | PASS per un Adapter GZIP sperimentale: 10.041 eventi, 14 Hybrid Events, input decompresso e risultati identici senza modifiche all'Analysis Layer. GZIP non è un formato registrato nell'API; uno schema differente non è stato testato. |
+| N04 | `benchmark_batch_http_v050.json`, `batch_locked.json` | PASS: 9.500 eventi validi e 500 righe malformate scartate, senza interrompere l'elaborazione. |
+| N05 | `batch_locked.json`, Compose e verifica manuale della persistenza | PARZIALE: storico invariato durante l'analisi autenticata, persistenza al riavvio del backend riportata dal gruppo. Porte limitate a localhost; l'autenticazione API è stata rimossa. L'accesso degli altri client locali non è impedito. Verificare nuovamente assenza di salvataggi automatici e salvataggio dei soli record selezionati. |
+| N06 | Prova manuale riportata dal gruppo | Superamento dichiarato dal gruppo; criterio almeno 4 utenti su 5 identificano l'origine dell'anomalia senza assistenza. Numero effettivo di successi, tempi e osservazioni anonime non ancora documentati. |
+
+I report citati nella tabella sono nella directory `docs/validation/reports/`. I 233 test distinti (215 backend, 12 collector e 6 frontend) sono stati riportati come superati sulla v0.5.1 autenticata. Per la versione senza token sono attesi 229 test (211 backend, 12 collector e 6 frontend); registrare gli esiti effettivi. I test backend con fixture storiche utilizzano `LOG_ANALYZER_V3_CONFIG=baseline`, mentre il benchmark N01 usa la configurazione development.
+
+### 10.1 Validazione dei modelli
+
+Il manifest delle sessioni e dello split è `backend/training/dataset_manifest_v2.json`. I modelli in `backend/models/` e le configurazioni baseline e development rimangono separati. Capture 20 e Capture 34 di IoT-23 sono dati di sviluppo, utilizzati per selezionare le soglie massimizzando la media degli F1 per cattura con FPR non superiore al 5% su ciascuna. Lo script `backend/validation/sweep_v3_thresholds.py` si aspetta i dataset convertiti in `/tmp/iot20_v3` e `/tmp/iot34_v3`. La configurazione development utilizza entrambi i profili Extended, soglia network 0.012228052807477297 e host-outbound 0.0791135902386716, con BR-004 attiva. Non alterare gli artefatti per preservare le identità dei modelli.
+
+| Dataset (hybrid union) | F1 network | F1 host-outbound | Ruolo |
+| --- | ---: | ---: | --- |
+| Fixture sintetica | 85,71% | 100% | Scenario costruito, non ground truth di attacchi reali |
+| IoT-23 Capture 20 | 75,00% | 33,33% | Sviluppo |
+| IoT-23 Capture 34 | 81,26% | 43,43% | Sviluppo |
+| IoT-23 Capture 8-1 | 70,57% | 0,00% | Indipendente dalla selezione delle soglie |
+
+Per Capture 8-1: network TP=748, FP=0, FN=624, TN=66 (recall 54,52%); host-outbound aggregato su tutti gli host locali TP=0, FP=0, FN=1372, TN=68 (recall 0%). Una finestra di 60 secondi è positiva se contiene almeno un flusso malevolo incluso. Le metriche sono state ricostruite dalle chiavi degli alert e dalle etichette esportate, senza verifica dell'allineamento per flusso sul conn.log originale né score delle finestre non segnalate; ROC-AUC non disponibile. Il report `docs/validation/reports/iot8_v050_evaluation.json` documenta provenienza, metodo e limiti.
+
+I report `iot20_comparison.json` e `iot34_comparison.json` conservano i confronti dei modelli nativi, `iot*_v3_evaluation.json` gli esperimenti di calibrazione originaria e `v3_threshold_sweep.json` la selezione delle soglie. Il [manifest dei dati esclusi](docs/validation/excluded_data_manifest.json) elenca i dati esterni al pacchetto di revisione. Gli input pubblici sono disponibili dal [sito ufficiale IoT-23](https://www.stratosphereips.org/datasets-iot23); le sessioni private di training devono essere conservate separatamente dai membri autorizzati. Senza tali dati non è possibile riprodurre integralmente l'addestramento.
+
+### 10.2 Riproduzione delle verifiche
+
+Configurare `.env` con credenziali PostgreSQL locali e `LOG_ANALYZER_ML_MODE=v3`, `LOG_ANALYZER_V3_CONFIG=development`, `LOG_ANALYZER_BR004=1`. Avviare Docker Compose e arrestare le sessioni real-time attive prima dei benchmark.
+
+```powershell
+python collector/benchmark_realtime_http.py --input validation_fixtures/test_conn.log --subnet 192.0.2.0/24 --duration-seconds 600 --via-frontend --output validation_results/n01_final.json
+python collector/benchmark_batch_http.py --output validation_results/batch_final.json
+
+docker compose exec backend python -c "import tests; from validation.benchmark_n02 import main; main()" --input /validation_fixtures/test_conn.log --subnet 192.0.2.0/24 --records 10000 --runs 5 --warmups 1 --model-dir /app/models --output /tmp/n02_final.json
+docker compose exec backend python -c "import tests; from validation.benchmark_n03 import main; main()" --output /tmp/n03_final.json
+```
+
+Il benchmark batch controlla che lo storico rimanga invariato, senza effettuare salvataggi o cancellazioni. Evitare modifiche concorrenti durante la prova. Per il salvataggio selettivo usare la dashboard con log sintetici e un database isolato oppure confrontare gli ID dei record prima e dopo l'operazione; non azzerare il database ordinario.
+
+Prima del tag finale, verificare build da zero, test di regressione, benchmark senza token, salvataggio selettivo e cattura fisica Windows; documentare gli esiti N06 anonimi. Le dipendenze applicative sono bloccate, ma le immagini base Docker e i pacchetti di sistema non sono completamente fissati. Escludere credenziali e catture private da Git.
+
+## 11. Evoluzione del progetto
+
+| Versione | Modifiche principali |
+| --- | --- |
+| v0.4.0 | Refactoring architetturale: Strategy e `HybridDetector` condivisi tra batch e real-time, Adapter per JSONL/PCAP, facade batch, riuso degli eventi normalizzati, upload in streaming con hash incrementale, cache locale delle operazioni IP e selezione frontend tramite Set. Aggiunti test dei design pattern e di equivalenza; algoritmi, modelli e soglie preservati. |
+| v0.5.0 | Configurazione development con profili Extended e soglie selezionate sui dataset di sviluppo; baseline preservata. Salvataggio opzionale degli alert batch; valutazione sintetica e indipendente Capture 8. |
+| v0.5.1 | Introdotta autenticazione API locale e compatibilità di dashboard, collector e benchmark; 233 test riportati come superati e replay HTTP N01 superato. |
+| v1.0.0 release candidate | Allineati default Compose e BR-004 alla configurazione validata, versioni API/frontend e lockfile. Conservati modelli, soglie, schema PostgreSQL, report e script di validazione. Rimossa l'autenticazione tramite token per semplificare l'uso locale; N05 parziale. Tag finale subordinato alle ultime verifiche. |
+
+Il [confronto storico del refactoring](docs/validation/refactor_comparison.json) e il [benchmark N01 storico dell'engine](docs/validation/n01_engine_historical.json) rimangono disponibili. Non rappresentano misurazioni della release finale. I dettagli delle modifiche precedenti sono consultabili nella cronologia Git.
