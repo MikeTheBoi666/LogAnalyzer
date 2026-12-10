@@ -1,0 +1,1311 @@
+{
+  "subnet": "192.0.2.0/24",
+  "configuration": "v3 development + BR-004",
+  "local_verification": "Inference using real artifacts with scikit-learn 1.8.0 (models trained with 1.7.2). Production loader not modified. Verify with actual batch API before replay.",
+  "model_versions": {
+    "network": "iforest-v3-extended-development-ca5b70069f6921a81bd0a02c12264e75ac05217612e27e52291a87acc9fe3d0d",
+    "host-outbound": "iforest-v3-extended-development-1180a98d8f6391fcddd5c4c43ff4eab7c78f7e4d7c3c89b099ed0fb42be15e9d"
+  },
+  "scenarios": {
+    "br001": {
+      "file": "br001_port_scan.log",
+      "records": 1738,
+      "windows": [
+        {
+          "label": "br001",
+          "records": 24,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-001"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "isolation_forest"
+              ],
+              []
+            ]
+          ]
+        },
+        {
+          "label": "behavioral",
+          "records": 720,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-002"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "ml",
+          "records": 99,
+          "expected_signatures": [
+            [
+              "network",
+              null,
+              "both",
+              [
+                "isolation_forest"
+              ],
+              []
+            ]
+          ]
+        },
+        {
+          "label": "hybrid",
+          "records": 215,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-001",
+                "BR-002",
+                "BR-004"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "behavioral_rule",
+                "isolation_forest"
+              ],
+              [
+                "BR-004"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "hybrid-host",
+          "records": 680,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule",
+                "isolation_forest"
+              ],
+              [
+                "BR-001",
+                "BR-002"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "isolation_forest"
+              ],
+              []
+            ]
+          ]
+        }
+      ],
+      "expected_signatures": [
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-001"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "isolation_forest"
+          ],
+          []
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-002"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "isolation_forest"
+          ],
+          []
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-001",
+            "BR-002",
+            "BR-004"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "behavioral_rule",
+            "isolation_forest"
+          ],
+          [
+            "BR-004"
+          ]
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule",
+            "isolation_forest"
+          ],
+          [
+            "BR-001",
+            "BR-002"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "isolation_forest"
+          ],
+          []
+        ]
+      ]
+    },
+    "br002-host": {
+      "file": "br002_host_volume.log",
+      "records": 1834,
+      "windows": [
+        {
+          "label": "br002-host",
+          "records": 120,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.20",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-002"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "behavioral",
+          "records": 720,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-002"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "ml",
+          "records": 99,
+          "expected_signatures": [
+            [
+              "network",
+              null,
+              "both",
+              [
+                "isolation_forest"
+              ],
+              []
+            ]
+          ]
+        },
+        {
+          "label": "hybrid",
+          "records": 215,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-001",
+                "BR-002",
+                "BR-004"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "behavioral_rule",
+                "isolation_forest"
+              ],
+              [
+                "BR-004"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "hybrid-host",
+          "records": 680,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule",
+                "isolation_forest"
+              ],
+              [
+                "BR-001",
+                "BR-002"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "isolation_forest"
+              ],
+              []
+            ]
+          ]
+        }
+      ],
+      "expected_signatures": [
+        [
+          "host",
+          "192.0.2.20",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-002"
+          ]
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-002"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "isolation_forest"
+          ],
+          []
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-001",
+            "BR-002",
+            "BR-004"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "behavioral_rule",
+            "isolation_forest"
+          ],
+          [
+            "BR-004"
+          ]
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule",
+            "isolation_forest"
+          ],
+          [
+            "BR-001",
+            "BR-002"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "isolation_forest"
+          ],
+          []
+        ]
+      ]
+    },
+    "br002-network": {
+      "file": "br002_network_volume.log",
+      "records": 2794,
+      "windows": [
+        {
+          "label": "br002-network",
+          "records": 1080,
+          "expected_signatures": [
+            [
+              "network",
+              null,
+              "both",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-002"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "behavioral",
+          "records": 720,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-002"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "ml",
+          "records": 99,
+          "expected_signatures": [
+            [
+              "network",
+              null,
+              "both",
+              [
+                "isolation_forest"
+              ],
+              []
+            ]
+          ]
+        },
+        {
+          "label": "hybrid",
+          "records": 215,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-001",
+                "BR-002",
+                "BR-004"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "behavioral_rule",
+                "isolation_forest"
+              ],
+              [
+                "BR-004"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "hybrid-host",
+          "records": 680,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule",
+                "isolation_forest"
+              ],
+              [
+                "BR-001",
+                "BR-002"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "isolation_forest"
+              ],
+              []
+            ]
+          ]
+        }
+      ],
+      "expected_signatures": [
+        [
+          "network",
+          null,
+          "both",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-002"
+          ]
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-002"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "isolation_forest"
+          ],
+          []
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-001",
+            "BR-002",
+            "BR-004"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "behavioral_rule",
+            "isolation_forest"
+          ],
+          [
+            "BR-004"
+          ]
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule",
+            "isolation_forest"
+          ],
+          [
+            "BR-001",
+            "BR-002"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "isolation_forest"
+          ],
+          []
+        ]
+      ]
+    },
+    "br004": {
+      "file": "br004_failed_connections.log",
+      "records": 1734,
+      "windows": [
+        {
+          "label": "br004",
+          "records": 20,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.40",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-004"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-004"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "behavioral",
+          "records": 720,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-002"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "ml",
+          "records": 99,
+          "expected_signatures": [
+            [
+              "network",
+              null,
+              "both",
+              [
+                "isolation_forest"
+              ],
+              []
+            ]
+          ]
+        },
+        {
+          "label": "hybrid",
+          "records": 215,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-001",
+                "BR-002",
+                "BR-004"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "behavioral_rule",
+                "isolation_forest"
+              ],
+              [
+                "BR-004"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "hybrid-host",
+          "records": 680,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule",
+                "isolation_forest"
+              ],
+              [
+                "BR-001",
+                "BR-002"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "isolation_forest"
+              ],
+              []
+            ]
+          ]
+        }
+      ],
+      "expected_signatures": [
+        [
+          "host",
+          "192.0.2.40",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-004"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-004"
+          ]
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-002"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "isolation_forest"
+          ],
+          []
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-001",
+            "BR-002",
+            "BR-004"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "behavioral_rule",
+            "isolation_forest"
+          ],
+          [
+            "BR-004"
+          ]
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule",
+            "isolation_forest"
+          ],
+          [
+            "BR-001",
+            "BR-002"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "isolation_forest"
+          ],
+          []
+        ]
+      ]
+    },
+    "all-rules": {
+      "file": "all_rules.log",
+      "records": 2958,
+      "windows": [
+        {
+          "label": "br001",
+          "records": 24,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-001"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "isolation_forest"
+              ],
+              []
+            ]
+          ]
+        },
+        {
+          "label": "br002-host",
+          "records": 120,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.20",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-002"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "br002-network",
+          "records": 1080,
+          "expected_signatures": [
+            [
+              "network",
+              null,
+              "both",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-002"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "br004",
+          "records": 20,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.40",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-004"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-004"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "behavioral",
+          "records": 720,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-002"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "ml",
+          "records": 99,
+          "expected_signatures": [
+            [
+              "network",
+              null,
+              "both",
+              [
+                "isolation_forest"
+              ],
+              []
+            ]
+          ]
+        },
+        {
+          "label": "hybrid",
+          "records": 215,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-001",
+                "BR-002",
+                "BR-004"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "behavioral_rule",
+                "isolation_forest"
+              ],
+              [
+                "BR-004"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "hybrid-host",
+          "records": 680,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule",
+                "isolation_forest"
+              ],
+              [
+                "BR-001",
+                "BR-002"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "isolation_forest"
+              ],
+              []
+            ]
+          ]
+        }
+      ],
+      "expected_signatures": [
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-001"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "isolation_forest"
+          ],
+          []
+        ],
+        [
+          "host",
+          "192.0.2.20",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-002"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-002"
+          ]
+        ],
+        [
+          "host",
+          "192.0.2.40",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-004"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-004"
+          ]
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-002"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "isolation_forest"
+          ],
+          []
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-001",
+            "BR-002",
+            "BR-004"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "behavioral_rule",
+            "isolation_forest"
+          ],
+          [
+            "BR-004"
+          ]
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule",
+            "isolation_forest"
+          ],
+          [
+            "BR-001",
+            "BR-002"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "isolation_forest"
+          ],
+          []
+        ]
+      ]
+    },
+    "all": {
+      "file": "all_detection_types.log",
+      "records": 1714,
+      "windows": [
+        {
+          "label": "behavioral",
+          "records": 720,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-002"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "ml",
+          "records": 99,
+          "expected_signatures": [
+            [
+              "network",
+              null,
+              "both",
+              [
+                "isolation_forest"
+              ],
+              []
+            ]
+          ]
+        },
+        {
+          "label": "hybrid",
+          "records": 215,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule"
+              ],
+              [
+                "BR-001",
+                "BR-002",
+                "BR-004"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "behavioral_rule",
+                "isolation_forest"
+              ],
+              [
+                "BR-004"
+              ]
+            ]
+          ]
+        },
+        {
+          "label": "hybrid-host",
+          "records": 680,
+          "expected_signatures": [
+            [
+              "host",
+              "192.0.2.10",
+              "outbound",
+              [
+                "behavioral_rule",
+                "isolation_forest"
+              ],
+              [
+                "BR-001",
+                "BR-002"
+              ]
+            ],
+            [
+              "network",
+              null,
+              "both",
+              [
+                "isolation_forest"
+              ],
+              []
+            ]
+          ]
+        }
+      ],
+      "expected_signatures": [
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-002"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "isolation_forest"
+          ],
+          []
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule"
+          ],
+          [
+            "BR-001",
+            "BR-002",
+            "BR-004"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "behavioral_rule",
+            "isolation_forest"
+          ],
+          [
+            "BR-004"
+          ]
+        ],
+        [
+          "host",
+          "192.0.2.10",
+          "outbound",
+          [
+            "behavioral_rule",
+            "isolation_forest"
+          ],
+          [
+            "BR-001",
+            "BR-002"
+          ]
+        ],
+        [
+          "network",
+          null,
+          "both",
+          [
+            "isolation_forest"
+          ],
+          []
+        ]
+      ]
+    }
+  }
+}

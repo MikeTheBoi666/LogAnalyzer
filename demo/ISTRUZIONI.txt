@@ -1,0 +1,33 @@
+DEMO MISTA — Log Analyzer v1.0.0
+
+Ogni file .log contiene finestre distinte di 60 secondi con alert
+comportamentali, Isolation Forest e ibridi. Dati interamente sintetici;
+nessuna cattura o attacco reale. Nessuna modifica al motore o ai modelli.
+
+1. Estrai demo/ nella root del progetto. Sostituisci replay_demo.py e
+   expected_alerts.json. I vecchi file demo separati non sono necessari.
+2. Configurazione .env: LOG_ANALYZER_ML_MODE=v3,
+   LOG_ANALYZER_V3_CONFIG=development, LOG_ANALYZER_BR004=1.
+   Se modifichi .env: docker compose up -d --force-recreate backend
+3. Batch: carica uno qualsiasi dei sei log in demo/fixtures/ usando
+   subnet 192.0.2.0/24.
+4. Real-time: apri la dashboard nella scheda real-time senza avviare
+   il monitoraggio. Dalla root esegui:
+   python demo/replay_demo.py --scenario all
+   Lo script verifica prima l'intero file via API batch, poi avvia una
+   sessione HTTP Push e riproduce le finestre dello stesso file,
+   conservando gli intervalli fra timestamp. Arresta la propria sessione
+   al termine. Non salva nulla nel database.
+
+--scenario all            all_detection_types.log (4 finestre, 6 alert)
+--scenario br001          br001_port_scan.log (5 finestre, 8 alert)
+--scenario br002-host     br002_host_volume.log (5 finestre, 7 alert)
+--scenario br002-network  br002_network_volume.log (5 finestre, 7 alert)
+--scenario br004          br004_failed_connections.log (5 finestre, 8 alert)
+--scenario all-rules      all_rules.log (8 finestre, 12 alert)
+
+--check-only verifica solo il batch, senza avviare la sessione.
+Ogni finestra richiede 60 secondi; attendere anche il primo allineamento.
+La verifica locale usa modelli originali e scikit-learn 1.8.0, mentre
+il progetto richiede 1.7.2. Il preflight verifica le firme degli alert
+nel Docker effettivo; il replay HTTP reale resta da provare sul PC.
