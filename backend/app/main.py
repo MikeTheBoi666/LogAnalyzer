@@ -10,8 +10,8 @@ import types
 from pathlib import Path
 
 import psycopg
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
-from pydantic import BaseModel
+from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
+from pydantic import BaseModel, Field
 
 # Compatibilità import per eseguire sia dentro Docker (/app) sia dalla root del repo
 import app as _app_pkg
@@ -55,7 +55,15 @@ RULE_LABELS = {
 }
 
 
+class RealtimeSelection(BaseModel):
+    session_id: str
+    through: int = Field(ge=0)
+    excluded_through: int = Field(ge=0)
+    toggled: set[int] = Field(default_factory=set)
+
+
 class SaveLogsPayload(BaseModel):
+    realtime: RealtimeSelection | None = None
     logs: list[dict]
     alerts: list[dict] = []
 
@@ -520,13 +528,18 @@ def get_saved_history():
 @app.post("/api/logs")
 def save_selected_logs(payload: SaveLogsPayload):
     """Salva su PostgreSQL i log selezionati e gli eventi ibridi con i dettagli JSONB."""
+    logs = payload.logs
+    if payload.realtime is not None:
+        if logs:
+            raise HTTPException(status_code=422, detail="Invia i log oppure la selezione real-time.")
+        logs = _REALTIME_MANAGER.selected_events(**payload.realtime.model_dump())
     try:
         inserted_logs = 0
         with _get_db_connection() as conn:
             _ensure_tables(conn)
             try:
                 with conn.cursor() as cur:
-                    for item in payload.logs:
+                    for item in logs:
                         log_key = str(
                             item.get("id")
                             or f"{item.get('timestamp')}-{item.get('src_ip')}-{item.get('dst_ip')}-{item.get('dst_port')}"
@@ -594,19 +607,27 @@ def save_selected_logs(payload: SaveLogsPayload):
             "logs": history["logs"],
             "alerts": history["alerts"],
         }
+    except RuntimeError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
     except (psycopg.Error, KeyError):
         raise HTTPException(status_code=503, detail="Database non disponibile durante il salvataggio.")
 
 
 @app.on_event("shutdown")
 def shutdown_realtime():
-    _REALTIME_MANAGER.stop_session(flush=False)
+    _REALTIME_MANAGER.close()
 
 
 @app.get("/api/realtime/status")
-def get_realtime_status():
-    """Restituisce stato, metriche, finestre chiuse e alert ibridi della sessione real-time."""
-    return _REALTIME_MANAGER.get_status()
+def get_realtime_status(
+    events_page: int | None = Query(None, ge=1),
+    events_until: int | None = Query(None, ge=1),
+    events_session: str | None = None,
+):
+    """Stato e pagina opzionale delle connessioni, letti dalla stessa sessione."""
+    return _REALTIME_MANAGER.get_status(events_page, events_until, events_session)
 
 
 @app.post("/api/realtime/start")

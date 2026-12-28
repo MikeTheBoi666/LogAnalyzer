@@ -44,7 +44,7 @@ class TestRealtimeApi(unittest.TestCase):
         context.start(); self.addCleanup(context.stop)
         self.client = TestClient(main_module.app)
         self.addCleanup(self.client.close)
-        self.addCleanup(self.manager.stop_session, False)
+        self.addCleanup(self.manager.close)
         self.adapter = {'number': 5, 'device': r'\Device\NPF_{12345678-1234-1234-1234-123456789abc}',
                         'name': 'Wi-Fi', 'host_ip': '192.168.1.10'}
         self.adapter_key = self.adapter['device'].lower() + '|' + self.adapter['host_ip']
@@ -267,6 +267,65 @@ class TestRealtimeApi(unittest.TestCase):
         self.assertEqual(len(recent),100)
         self.assertEqual(len({r['id'] for r in recent}),100)
         self.assertEqual(self.status()['statistics']['valid_events'],110)
+
+    def event_page(self, number, **params):
+        response = self.client.get('/api/realtime/status', params={'events_page': number, **params})
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertNotIn('recent_events', response.json())
+        return response.json()['event_page']
+
+    def test_all_connections_across_pages_and_after_stop(self):
+        sid = self.start()
+        self.assertEqual(self.event_page(1)['rows'], [])
+        now = time.time()
+        data = b''.join(line(now, i) for i in range(255)) + b'bad json\n' + line(now-3600)
+        self.assertEqual(self.push(sid, data).status_code, 200)
+        first = self.event_page(1)
+        self.assertEqual((first['size'], first['total']), (50, 256))
+        self.assertEqual(first['rows'][0]['connection_state'], 'S0')
+        self.assertEqual(self.push(sid, line()*80).status_code, 200)
+        self.stop(False)
+        rows = list(first['rows'])
+        for number in range(2, 7):
+            part = self.event_page(number, events_session=sid, events_until=256)
+            self.assertEqual((part['number'], part['total']), (number, 336))
+            rows.extend(part['rows'])
+        self.assertEqual([r['id'] for r in rows], [f'rt-{sid}-{i}' for i in range(256, 0, -1)])
+        self.assertEqual(self.event_page(1)['rows'][0]['sequence'], 336)
+        self.assertEqual(self.event_page(999)['number'], 7)
+        self.assertEqual(self.client.get('/api/realtime/status?events_page=0').status_code, 422)
+        self.assertEqual(self.client.get('/api/realtime/status?events_until=-1').status_code, 422)
+
+    def test_new_session_ignores_previous_cursor_and_selection(self):
+        sid = self.start()
+        self.push(sid, line()*120)
+        self.stop(False)
+        other = self.start()
+        self.push(other, line()*140)
+        page = self.event_page(3, events_session=sid, events_until=120)
+        self.assertEqual((page['number'], page['until']), (1, 140))
+        self.assertTrue(all(r['id'].startswith('rt-' + other) for r in page['rows']))
+        with self.assertRaises(RuntimeError):
+            list(self.manager.selected_events(sid, 120, 0, set()))
+
+    def test_save_selected_across_pages_without_new_arrivals(self):
+        from tests.test_api_integration import _FakeConnection
+        sid = self.start()
+        self.push(sid, line()*1010)
+        store = dict(log_seq=0, alert_seq=0, logs_by_key={}, alerts_by_key={})
+        selection = dict(session_id=sid, through=1001, excluded_through=0, toggled=[1, 501, 1001])
+        def save():
+            return self.client.post('/api/logs', json=dict(logs=[], realtime=selection))
+        with patch.object(main_module, '_get_db_connection', side_effect=lambda: _FakeConnection(store)):
+            self.assertEqual(save().json()['inserted_logs'], 998)
+            self.assertEqual(save().json()['inserted_logs'], 0)
+            selection.update(excluded_through=1001, toggled=[1, 1001])
+            self.assertEqual(save().json()['inserted_logs'], 2)
+            self.assertEqual(set(store['logs_by_key']), {f'rt-{sid}-{n}' for n in range(1, 1002) if n != 501})
+            selection.update(toggled=[1002])
+            self.assertEqual(save().status_code, 422)
+            selection.update(session_id='stale', toggled=[])
+            self.assertEqual(save().status_code, 409)
 
 
 if __name__ == '__main__':

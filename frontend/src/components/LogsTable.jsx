@@ -4,7 +4,10 @@ const PAGE_SIZE = 50
 
 export default function LogsTable({
   logs,
+  pageResetKey = logs,
+  pagination,
   selectedIds,
+  selectedCount = selectedIds?.length,
   onToggleSelect,
   onToggleSelectAll,
   title = 'Record caricati',
@@ -13,22 +16,25 @@ export default function LogsTable({
 
   useEffect(() => {
     setPage(1)
-  }, [logs])
+  }, [pageResetKey])
 
   if (logs.length === 0) return null
 
   const mostraCheckbox = Array.isArray(selectedIds)
   const selectedSet = new Set(selectedIds || [])
-  const totalPages = Math.max(1, Math.ceil(logs.length / PAGE_SIZE))
-  const currentPage = Math.min(page, totalPages)
-  const startIdx = (currentPage - 1) * PAGE_SIZE
-  const visibleLogs = logs.slice(startIdx, startIdx + PAGE_SIZE)
+  const count = pagination?.until ?? logs.length
+  const size = pagination?.size ?? PAGE_SIZE
+  const totalPages = Math.max(1, Math.ceil(count / size))
+  const currentPage = pagination?.number ?? Math.min(page, totalPages)
+  const changePage = pagination?.onChange ?? setPage
+  const startIdx = (currentPage - 1) * size
+  const visibleLogs = pagination ? logs : logs.slice(startIdx, startIdx + size)
 
   return (
     <section>
       <div className="table-header-row">
         <h2>
-          {title} ({logs.length})
+          {title} ({count})
         </h2>
 
         {mostraCheckbox && onToggleSelectAll && (
@@ -37,9 +43,9 @@ export default function LogsTable({
             className="tab"
             onClick={onToggleSelectAll}
           >
-            {selectedIds.length === logs.length
+            {selectedCount === count
               ? 'Deseleziona tutti'
-              : `Seleziona tutti (${logs.length})`}
+              : `Seleziona tutti (${count})`}
           </button>
         )}
       </div>
@@ -86,26 +92,41 @@ export default function LogsTable({
       </table>
 
       {totalPages > 1 && (
-        <div className="pagination-bar">
+        <div className="pagination-bar" style={{ flexWrap: 'wrap' }}>
+          {pagination && <button type="button" className="tab" disabled={currentPage === 1}
+            onClick={() => changePage(1)}>Più recenti</button>}
           <button
             type="button"
             className="tab"
             disabled={currentPage === 1}
-            onClick={() => setPage(currentPage - 1)}
+            onClick={() => changePage(currentPage - 1)}
           >
             ← Precedente
           </button>
           <span>
-            Pagina <strong>{currentPage}</strong> di <strong>{totalPages}</strong> (righe {startIdx + 1}–{Math.min(startIdx + PAGE_SIZE, logs.length)})
+            Pagina <strong>{currentPage}</strong> di <strong>{totalPages}</strong> (righe {startIdx + 1}–{Math.min(startIdx + size, count)})
           </span>
+          {pagination && totalPages > 2 && (
+            <form key={currentPage} onSubmit={(event) => {
+              event.preventDefault()
+              changePage(event.currentTarget.elements.targetPage.valueAsNumber)
+            }}>
+              <input type="number" aria-label="Numero pagina" name="targetPage" required
+                min={1} max={totalPages} defaultValue={currentPage}
+                style={{ width: '5rem', padding: '.45rem' }} />
+              <button type="submit" className="tab">Vai</button>
+            </form>
+          )}
           <button
             type="button"
             className="tab"
             disabled={currentPage === totalPages}
-            onClick={() => setPage(currentPage + 1)}
+            onClick={() => changePage(currentPage + 1)}
           >
             Successiva →
           </button>
+          {pagination && <button type="button" className="tab" disabled={currentPage === totalPages}
+            onClick={() => changePage(totalPages)}>Più vecchie</button>}
         </div>
       )}
     </section>

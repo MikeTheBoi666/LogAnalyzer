@@ -21,9 +21,11 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const [pollError, setPollError] = useState('')
-  // I nuovi log sono selezionati di default. Le deselezioni manuali
-  // restano valide durante il polling finché il record è ancora disponibile.
-  const [deselectedIds, setDeselectedIds] = useState(() => new Set())
+  const [eventQuery, setEventQuery] = useState('events_page=1')
+  // Una soglia e le sole eccezioni rappresentano anche selezioni di molte pagine.
+  // Le connessioni successive alla soglia sono selezionate per impostazione iniziale.
+  const [excludedThrough, setExcludedThrough] = useState(0)
+  const [toggled, setToggled] = useState(() => new Set())
   const [saveAlerts, setSaveAlerts] = useState(false)
   const [message, setMessage] = useState('')
   const [page, setPage] = useState(0)
@@ -35,14 +37,14 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
   function accept(data) {
     if (session.current !== data.session_id) {
       session.current = data.session_id
-      setDeselectedIds(new Set())
+      setEventQuery('events_page=1')
+      setExcludedThrough(0)
+      setToggled(new Set())
       setSaveAlerts(false); setMessage(''); setPage(0)
-    } else {
-      // Mantiene la selezione della sessione e limita il Set ai record visibili.
-      const availableIds = new Set((data.recent_events || []).map((row) => row.id))
-      setDeselectedIds((ids) => new Set([...ids].filter((id) => availableIds.has(id))))
     }
-    setSnapshot(data)
+    // Start/stop restituiscono lo stato standard. Mantieni la pagina fino al prossimo poll.
+    setSnapshot((previous) => previous.session_id === data.session_id && !data.event_page
+      ? { ...data, event_page: previous.event_page } : data)
     setReady(true)
   }
 
@@ -59,7 +61,7 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
     const poll = async () => {
       const current = version.current
       try {
-        const data = await requestJSON('/api/realtime/status', { signal: controller.signal })
+        const data = await requestJSON('/api/realtime/status?' + eventQuery, { signal: controller.signal })
         if (!cancelled && current === version.current && !actionLock.current) {
           accept(data); setPollError('')
         }
@@ -71,7 +73,7 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
     }
     poll()
     return () => { cancelled = true; clearTimeout(timer); controller.abort() }
-  }, [busy])
+  }, [busy, eventQuery])
 
   async function action(name, fn) {
     if (actionLock.current) return
@@ -99,25 +101,43 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
     if (mounted.current) { accept(data); setPollError('') }
   })
 
-  const recent = snapshot.recent_events || []
+  const events = snapshot.event_page
+  const rows = events?.rows ?? []
+  const through = events?.until ?? 0
+  const newCount = (events?.total ?? 0) - through
   const alerts = snapshot.alerts || []
   const stats = snapshot.statistics || {}
-  const selected = recent.filter((row) => !deselectedIds.has(row.id))
+  const selectedIds = rows.filter((row) =>
+    (row.sequence > excludedThrough) !== toggled.has(row.sequence)
+  ).map((row) => row.id)
+  let selectedCount = through - excludedThrough
+  for (const n of toggled) selectedCount += n <= excludedThrough ? 1 : -1
+
+  function changeEventPage(number) {
+    // Solo la prima pagina segue gli arrivi. Le altre mantengono lo stesso riferimento.
+    const params = new URLSearchParams({ events_page: number })
+    if (number > 1) {
+      params.set('events_until', through)
+      params.set('events_session', snapshot.session_id)
+    }
+    setEventQuery(params.toString())
+  }
 
   function toggleSelezione(id) {
-    setDeselectedIds((previous) => {
+    if (busy) return
+    const n = rows.find((row) => row.id === id).sequence
+    setToggled((previous) => {
       const next = new Set(previous)
-      if (next.has(id)) next.delete(id)
-      else next.add(id)
+      if (next.has(n)) next.delete(n)
+      else next.add(n)
       return next
     })
   }
 
   function toggleSelezionaTutti() {
-    setDeselectedIds((previous) => {
-      const allSelected = recent.every((row) => !previous.has(row.id))
-      return allSelected ? new Set(recent.map((row) => row.id)) : new Set()
-    })
+    if (busy) return
+    setExcludedThrough(selectedCount === through ? through : 0)
+    setToggled(new Set())
   }
   const countPages = Math.max(1, Math.ceil(alerts.length / 20))
   const shownPage = Math.min(page, countPages - 1)
@@ -125,14 +145,21 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
   const save = () => action('save', async () => {
     const data = await requestJSON('/api/logs', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ logs: selected, alerts: saveAlerts ? alerts : [] }),
-    }, 30000)
+      body: JSON.stringify({
+        logs: [], alerts: saveAlerts ? alerts : [],
+        realtime: {
+          session_id: snapshot.session_id, through,
+          excluded_through: excludedThrough, toggled: [...toggled],
+        },
+      }),
+    }, 180000)
     // Parent remains responsible for its historical data.
     onHistoryUpdated?.(data.logs || [], data.alerts || [])
     if (mounted.current) {
       setMessage(`Salvataggio completato: ${data.inserted_logs ?? 0} nuovi log.`)
       // Non riseleziona automaticamente i record appena salvati.
-      setDeselectedIds((ids) => new Set([...ids, ...selected.map((row) => row.id)]))
+      setExcludedThrough(through)
+      setToggled(new Set())
     }
   })
 
@@ -215,12 +242,29 @@ export default function RealtimeMonitor({ localSubnets, onSubnetsChange, onHisto
       <AlertsList alerts={alerts.slice(shownPage * 20, (shownPage + 1) * 20)} />
       {alerts.length === 0 && <p>Nessun alert disponibile.</p>}
       {alerts.length > 20 && <div className="pagination-bar"><button type="button" disabled={shownPage === 0} onClick={() => setPage(shownPage - 1)}>Precedente</button><span>{shownPage + 1} / {countPages}</span><button type="button" disabled={shownPage + 1 >= countPages} onClick={() => setPage(shownPage + 1)}>Successiva</button></div>}
-      <p className="subnet-hint">Ultimi 100 record validi ricevuti, inclusi eventuali tardivi. I nuovi log sono selezionati automaticamente; puoi deselezionarli prima del salvataggio. La sessione conserva in memoria fino a 500 alert e 120 finestre.</p>
-      <div className="rt-scroll"><LogsTable logs={recent} selectedIds={selected.map((r) => r.id)} title="Connessioni recenti"
-        onToggleSelect={toggleSelezione}
-        onToggleSelectAll={toggleSelezionaTutti} /></div>
+      <p className="subnet-hint">
+        Connessioni valide della sessione: <strong>{events?.total ?? 0}</strong>, comprese quelle tardive.
+        Dopo lo stop puoi ancora consultarle. Salva i record da conservare prima di una nuova cattura
+        o del riavvio del backend. I nuovi record vengono selezionati automaticamente. La selezione vale per tutte le pagine visualizzabili.
+      </p>
+      {newCount > 0 && <div className="save-bar">
+        <span>Nuove connessioni fuori dalla selezione: {newCount}</span>
+        <button type="button" className="tab" onClick={() => changeEventPage(1)}>Mostra le nuove connessioni</button>
+      </div>}
+      <div className="rt-scroll">
+        <LogsTable
+          logs={rows}
+          pageResetKey={snapshot.session_id ?? ''}
+          pagination={{ ...events, onChange: changeEventPage }}
+          selectedIds={selectedIds}
+          selectedCount={selectedCount}
+          title="Connessioni della sessione"
+          onToggleSelect={toggleSelezione}
+          onToggleSelectAll={toggleSelezionaTutti}
+        />
+      </div>
       <div className="save-bar"><label className="checkbox-inline"><input type="checkbox" checked={saveAlerts} onChange={(e) => setSaveAlerts(e.target.checked)} /> Includi tutti gli alert disponibili</label>
-        <button type="button" className="upload-btn" disabled={!!busy || !!pollError || (!selected.length && !(saveAlerts && alerts.length))} onClick={save}>Salva selezionati ({selected.length} log{saveAlerts ? ` + ${alerts.length} alert` : ''})</button>
+        <button type="button" className="upload-btn" disabled={!!busy || !!pollError || (!selectedCount && !(saveAlerts && alerts.length))} onClick={save}>Salva selezionati ({selectedCount} log{saveAlerts ? ` + ${alerts.length} alert` : ''})</button>
       </div>
       {message && <p className="save-msg">{message}</p>}
       <p className="subnet-hint">Il cambio scheda non interrompe la sessione. Usa Arresta monitoraggio per fermare l'acquisizione lato server. Nessun dato viene salvato automaticamente nello storico.</p>

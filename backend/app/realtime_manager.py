@@ -4,6 +4,7 @@ from __future__ import annotations
 import ipaddress
 import re
 import shutil
+import sqlite3
 import subprocess
 import tempfile
 import threading
@@ -13,6 +14,7 @@ from collections import deque
 from pathlib import Path
 from typing import Callable
 
+from app.session_events import SessionEvents
 from app.analysis.realtime.realtime_service import RealtimeService
 
 DEFAULT_SPOOL_FILE = Path('/realtime_spool/conn.log')
@@ -50,7 +52,7 @@ class RealtimeSessionManager:
         self._alerts = deque(maxlen=MAX_STORED_ALERTS)
         self._closed_windows = deque(maxlen=MAX_STORED_WINDOWS)
         self._recent_events = deque(maxlen=MAX_RECENT_EVENTS)
-        self._event_sequence = 0
+        self._events = None
         self._stop_event = threading.Event()
         self._threads = []
         self._zeek_proc = None
@@ -62,11 +64,45 @@ class RealtimeSessionManager:
 
     def _record_recent_locked(self, event):
         # Reuse the engine's normalized event, including late/future records.
-        self._event_sequence += 1
-        row = dict(event)
-        row['id'] = f'rt-{self._session_id}-{self._event_sequence}'
-        row['connection_state'] = row.get('conn_state')
+        try:
+            row = self._events.append(self._session_id, event)
+        except sqlite3.Error as exc:
+            raise RuntimeError(f"Archivio temporaneo delle connessioni non disponibile: {exc}") from exc
         self._recent_events.appendleft(row)
+
+    def selected_events(self, session_id, through, excluded_through, toggled):
+        """Read a fixed selection in chunks without holding the capture lock during SQL writes."""
+        def check_session():
+            if not session_id or session_id != self._session_id or self._events is None:
+                raise RuntimeError("Sessione cambiata. Aggiorna la selezione.")
+            if through > self._events.count:
+                raise ValueError("Selezione oltre il totale della sessione.")
+
+        with self._lock:
+            check_session()
+        if excluded_through > through or any(n < 1 or n > through for n in toggled):
+            raise ValueError("Selezione delle connessioni non valida.")
+
+        # Before the cutoff only manually reselected rows are needed.
+        for n in sorted(n for n in toggled if n <= excluded_through):
+            with self._lock:
+                check_session()
+                rows = self._events.read(n, n)
+            yield from rows
+        for first in range(excluded_through + 1, through + 1, 500):
+            with self._lock:
+                check_session()
+                rows = self._events.read(first, min(through, first + 499))
+            for row in reversed(rows):
+                if row['sequence'] not in toggled:
+                    yield row
+
+    def close(self):
+        self.stop_session(flush=False)
+        with self._lock:
+            if self._events is not None:
+                self._events.close()
+                self._events = None
 
     def _handle_closed_locked(self, closed, forced_at=None):
         for win in closed:
@@ -206,6 +242,13 @@ class RealtimeSessionManager:
                 else:
                     label = 'Collector HTTP /api/realtime/ingest'
                 with self._lock:
+                    try:
+                        events = SessionEvents()
+                    except sqlite3.Error as exc:
+                        raise RuntimeError("Impossibile creare l’archivio temporaneo.") from exc
+                    if self._events is not None:
+                        self._events.close()
+                    self._events = events
                     self._service = service
                     self._session_id = uuid.uuid4().hex
                     self._mode, self._source_label = mode, label
@@ -217,7 +260,6 @@ class RealtimeSessionManager:
                     self._started_at = self._last_clock = time.time()
                     self._stopped_at = self._error = None
                     self._alerts.clear(); self._closed_windows.clear(); self._recent_events.clear()
-                    self._event_sequence = 0
                     self._stop_event = threading.Event()
                     self._zeek_proc, self._temp_dir = proc, temp_dir
                     self._running = True
@@ -368,7 +410,7 @@ class RealtimeSessionManager:
             shutil.rmtree(temp_dir, ignore_errors=True)
         return self.get_status()
 
-    def get_status(self):
+    def get_status(self, events_page=None, events_until=None, events_session=None):
         with self._lock:
             stats = self._service.statistics() if self._service is not None else dict.fromkeys(
                 ('valid_events','invalid_rows','accepted','late','future','processed_events','closed_windows',
@@ -377,7 +419,7 @@ class RealtimeSessionManager:
             stats.setdefault('failed', False)
             # Unprocessed accepted events are visible after stop without flush.
             stats['pending_unprocessed_on_stop'] = stats['buffered_events'] if not self._running else 0
-            return {'session_id': self._session_id, 'running': self._running, 'mode': self._mode,
+            result = {'session_id': self._session_id, 'running': self._running, 'mode': self._mode,
                     'source_label': self._source_label, 'local_subnets': list(self._local_subnets),
                     'collector': dict(self._collector), 'capture_interface': self._capture_interface,
                     'capture_scope': self._capture_scope,
@@ -385,5 +427,12 @@ class RealtimeSessionManager:
                     'capture_interfaces': list(self._interfaces) if self._interfaces_fresh_locked() else [],
                     'started_at': self._started_at, 'stopped_at': self._stopped_at,
                     'error': self._error, 'statistics': stats,
-                    'closed_windows': list(self._closed_windows), 'alerts': list(self._alerts),
-                    'recent_events': list(self._recent_events)}
+                    'closed_windows': list(self._closed_windows), 'alerts': list(self._alerts)}
+            if events_page is None:
+                # Legacy status clients and collectors only need a bounded preview.
+                result['recent_events'] = list(self._recent_events)
+            elif self._events is not None:
+                if events_session is not None and events_session != self._session_id:
+                    events_page, events_until = 1, None
+                result['event_page'] = self._events.page(events_page, events_until)
+            return result

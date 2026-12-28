@@ -220,7 +220,13 @@ Nessun filtro sulle porte TCP/UDP è previsto nella configurazione corrente. L'a
 
 La dashboard aggiorna lo stato tramite polling HTTP, circa ogni secondo. Le finestre sono di 60 secondi, allineate in UTC, con tolleranza iniziale di 1 secondo per gli eventi tardivi. Zeek può emettere un record alla conclusione di una connessione o dopo un timeout: un aumento dei byte catturati non comporta necessariamente un aumento immediato dei record. Connessioni lunghe possono essere scartate perché tardive. Gli alert sono prodotti sulle finestre chiuse; quelli relativi alla chiusura anticipata allo stop sono contrassegnati come parziali.
 
-Il backend conserva in memoria fino a 100 connessioni recenti, 500 alert e 120 finestre per sessione; i contatori totali possono essere maggiori. Le connessioni recenti possono includere record tardivi non usati nella detection. La chiusura o il cambio della scheda del browser non equivale all'arresto della cattura: utilizzare sempre il pulsante di arresto. Il salvataggio nello storico è esplicito.
+La tabella **Connessioni della sessione** permette di consultare tutti i record validi, compresi quelli tardivi, in pagine da 50. La prima pagina mostra gli arrivi più recenti. Sulle altre pagine le righe rimangono ferme durante la lettura. Il contatore segnala le nuove connessioni e **Più recenti** riprende l’aggiornamento. Per raggiungere direttamente la prima connessione acquisita si usa **Più vecchie**.
+
+Un archivio SQLite temporaneo nel backend conserva la sessione anche dopo lo stop e il ricaricamento del browser. Lo spazio necessario cresce con i record e dipende dallo spazio temporaneo disponibile nel container. Una nuova sessione o il riavvio del backend elimina l’archivio. Per conservare i dati occorre salvarli esplicitamente in PostgreSQL. **Seleziona tutti** riguarda tutte le pagine consultabili. Gli arrivi segnalati mentre si leggono le pagine precedenti restano esclusi fino al ritorno alla prima pagina. Le scelte manuali valgono finché la vista è aperta.
+
+Il backend conserva fino a 500 alert e 120 finestre per sessione. Per terminare la cattura usare **Arresta monitoraggio**. La chiusura del browser lascia attiva la cattura.
+
+Per i client esistenti, `GET /api/realtime/status` senza parametri restituisce ancora una breve anteprima degli ultimi 100 record. La dashboard richiede `?events_page=1` e riceve `event_page` con le righe, la pagina e il totale. Nelle richieste successive usa `events_until` e `events_session` per mantenere lo stesso insieme di record.
 
 ### 3.4 Sorgenti real-time alternative
 
@@ -302,7 +308,7 @@ Le sezioni [Evidenze di validazione](#10-evidenze-di-validazione) ed [Evoluzione
 | GET | `/api/health` | Stato API e database |
 | GET | `/api/info` | Informazioni applicative |
 | POST | `/api/analyze` | Analisi batch multipart |
-| GET | `/api/realtime/status` | Stato sessione, statistiche e risultati recenti |
+| GET | `/api/realtime/status` | Stato della sessione, statistiche e connessioni paginabili |
 | POST | `/api/realtime/start` | Avvio sessione |
 | POST | `/api/realtime/ingest` | Ricezione stream JSON Lines |
 | POST | `/api/realtime/stop` | Arresto sessione |
