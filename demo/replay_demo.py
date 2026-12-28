@@ -1,4 +1,8 @@
-"""Demo deterministica di record sintetici Zeek, solo verso il backend locale."""
+"""Avviare da terminale, poi premere Avvia monitoraggio nella dashboard locale.
+
+Sorgente: Collector locale / replay HTTP. Subnet: 192.0.2.0/24. BR-004 attiva.
+Il replay si collega solo a una nuova sessione vuota e non salva nello storico.
+"""
 import argparse
 from collections import Counter, defaultdict
 from datetime import datetime
@@ -6,7 +10,6 @@ import json
 from pathlib import Path
 import time
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlencode
 from urllib.request import Request, urlopen
 import uuid
 
@@ -91,75 +94,146 @@ def batch_check(name, file):
     show(result['alerts'])
 
 
+class SessionStopped(Exception):
+    """Stop dalla dashboard o cambio di sessione durante la demo."""
+
+
+def wait_for_start():
+    # L'endpoint del collector non trasferisce log o alert durante l'attesa.
+    previous = None
+    initialized = False
+    offline = False
+    while True:
+        try:
+            state = call('/api/realtime/collector')
+        except HTTPError:
+            raise
+        except (URLError, OSError):
+            if not offline:
+                print(f'Backend non raggiungibile su {BASE}. Attendo Docker Compose...', flush=True)
+            offline = True
+            time.sleep(2)
+            continue
+        if not initialized or offline:
+            if not initialized:
+                previous = state['session_id']
+                initialized = True
+                if state['running']:
+                    print('Sessione già attiva ignorata. Arrestala prima di iniziare la demo.', flush=True)
+            print(f'In attesa di Avvia monitoraggio | Collector locale / replay HTTP | {SUBNET} | BR-004 attiva',
+                  flush=True)
+            offline = False
+
+        sid = state['session_id']
+        if state['running'] and sid and sid != previous:
+            previous = sid
+            if state['mode'] != 'http_push':
+                print('Sorgente diversa. Arresta e avvia con Collector locale / replay HTTP.', flush=True)
+            elif state['local_subnets'] != [SUBNET]:
+                print(f'Subnet diversa. Arresta e avvia con la sola subnet {SUBNET}.', flush=True)
+            else:
+                status = call('/api/realtime/status')
+                if status['session_id'] == sid and status['running']:
+                    stats = status['statistics']
+                    if not stats['valid_events'] and not stats['invalid_rows']:
+                        print('Avvio rilevato. Verifico la demo prima di inviare i record.', flush=True)
+                        return sid
+                    print('Sessione già alimentata. Attendo un nuovo avvio.', flush=True)
+        time.sleep(0.5)
+
+
 def session_status(sid):
     data = call('/api/realtime/status')
-    if data['session_id'] != sid or not data['running'] or data.get('error') or data['statistics'].get('failed'):
-        raise RuntimeError(f"Sessione interrotta o sostituita: {data.get('error')}")
+    if data['session_id'] != sid:
+        raise SessionStopped('La sessione è cambiata.')
+    if data.get('error') or data['statistics'].get('failed'):
+        raise RuntimeError(data.get('error') or 'Errore del motore real-time.')
+    if not data['running']:
+        raise SessionStopped('Monitoraggio arrestato dalla dashboard.')
     return data
 
 
-def sleep_until(epoch):
-    time.sleep(max(0, epoch-time.time()))
+def sleep_until(epoch, sid):
+    # Durante le pause lunghe rispondi allo stop senza attendere la fine del minuto.
+    while True:
+        remaining = epoch - time.time()
+        if remaining <= 1:
+            time.sleep(max(0, remaining))
+            return
+        time.sleep(1)
+        state = call('/api/realtime/collector')
+        if not state['running'] or state['session_id'] != sid:
+            session_status(sid)
 
 
-def replay(names, loaded, repeat):
-    if call('/api/realtime/status')['running']:
-        raise RuntimeError('Arresta il monitoraggio precedente dalla dashboard prima di avviare la demo.')
-    form = urlencode({'mode':'http_push','local_subnets':SUBNET,'enable_br004':'true'}).encode()
-    started = call('/api/realtime/start', form, {'Content-Type':'application/x-www-form-urlencoded'})
-    sid = started['session_id']
-    first = (int(time.time()+2)//60+1)*60
+def send_batch(sid, batch, count):
+    payload = ''.join(json.dumps(r, separators=(',', ':')) + '\n' for r in batch).encode()
+    try:
+        ack = call('/api/realtime/ingest', payload, {
+            'Content-Type': 'application/x-ndjson', 'X-Realtime-Session': sid})
+    except HTTPError as exc:
+        if exc.code == 409:
+            session_status(sid)
+        raise
+    count += len(batch)
+    stats = ack['statistics']
+    if (ack['session_id'] != sid or stats['accepted'] != count
+            or any(stats.get(k, 0) for k in ('late', 'future', 'invalid_rows'))):
+        raise RuntimeError(f'Ingestione non completa o altro collector attivo: {stats}')
+    return count
+
+
+def replay(sid, names, loaded, repeat):
+    data = session_status(sid)
+    if data['statistics']['valid_events'] or data['statistics']['invalid_rows']:
+        raise RuntimeError('La sessione ha già ricevuto dati. Usa un solo replay per volta.')
+
+    # Riutilizza il minuto UTC aperto. Mantieni gli intervalli tra i timestamp
+    # sintetici, recuperando in un solo invio quelli già trascorsi nel minuto.
+    # Se il minuto sta finendo, attendi il successivo per evitare righe tardive.
+    now = time.time()
+    first = int(now + 3) // 60 * 60
+    if first > now:
+        print(f'Inizio tra {first-now:.1f} s, al cambio del minuto.', flush=True)
     count = 0
     sequence = names * repeat
-    try:
-        print(f'Prima finestra tra {max(0,first-time.time()):.0f} s. Apri Monitoraggio Real-Time nella dashboard.', flush=True)
-        for i,name in enumerate(sequence):
-            _, rows, origin = loaded[name]
-            start = first+60*i
-            end = start+60
-            sleep_until(start)
-            session_status(sid)
-            print(f'[{i+1}/{len(sequence)}] {name}: {len(rows)} record, alert alla chiusura della finestra.', flush=True)
-            # Keep each original interarrival interval. Group HTTP requests in quarter-second bins.
-            batches = defaultdict(list)
-            for j,row in enumerate(rows):
-                offset = row['ts']-origin
-                ts = round(start+offset,6)
-                batches[int(offset*4)].append(dict(row,ts=ts,uid=f'DEMOV2-{sid}-{i}-{j}'))
-            for _,batch in sorted(batches.items()):
-                sleep_until(max(r['ts'] for r in batch))
-                if time.time() >= end+0.65:
-                    raise RuntimeError('Invio in ritardo: finestra quasi chiusa. Ripeti senza altri carichi.')
-                payload = ''.join(json.dumps(r,separators=(',',':'))+'\n' for r in batch).encode()
-                ack = call('/api/realtime/ingest', payload, {'Content-Type':'application/x-ndjson','X-Realtime-Session':sid})
-                count += len(batch)
-                stats = ack['statistics']
-                if stats['accepted'] != count or any(stats.get(k,0) for k in ('late','future','invalid_rows')):
-                    raise RuntimeError(f'Ingestione non completa: {stats}')
-            sleep_until(end+1)
-            while True:
-                data = session_status(sid)
-                closed = next((w for w in data['closed_windows'] if w['window_start_epoch']==start and not w.get('partial_window')),None)
-                if closed is not None:
-                    break
-                if time.time() >= end+12:
-                    raise RuntimeError(f'{name}: finestra non chiusa entro il tempo previsto.')
-                time.sleep(.2)
-            if closed['event_count'] != len(rows):
-                raise RuntimeError(f'{name}: conteggio finestra differente da quello atteso.')
-            alerts = [a for a in data['alerts'] if datetime.fromisoformat(a['window_start']).timestamp()==start]
-            verify(name,alerts)
-            print(f'PASS real-time — {name}', flush=True)
-            show(alerts)
-        print(f'PASS demo: {count} record accettati, tutti gli alert attesi verificati.',flush=True)
-    finally:
-        # Never stop a different session and never save records to PostgreSQL.
-        try:
-            current = call('/api/realtime/status')
-            if current['session_id']==sid and current['running']:
-                call('/api/realtime/stop?flush=false',b'')
-        except (HTTPError,URLError,OSError,ValueError) as exc:
-            print(f'Controlla manualmente lo stato della sessione: {exc}',flush=True)
+    for i, name in enumerate(sequence):
+        _, rows, origin = loaded[name]
+        start = first + 60*i
+        end = start + 60
+        sleep_until(start, sid)
+        session_status(sid)
+        print(f'[{i+1}/{len(sequence)}] {name}: {len(rows)} record, alert alla chiusura del minuto.', flush=True)
+        batches = defaultdict(list)
+        elapsed = int(max(0, time.time() - start) * 4)
+        for j, row in enumerate(rows):
+            offset = row['ts'] - origin
+            ts = round(start + offset, 6)
+            batches[max(elapsed, int(offset*4))].append(dict(row, ts=ts, uid=f'DEMOV2-{sid}-{i}-{j}'))
+        for batch in batches.values():
+            sleep_until(batch[-1]['ts'], sid)
+            if time.time() >= end + 0.65:
+                raise RuntimeError('Invio in ritardo: finestra quasi chiusa. Ripeti senza altri carichi.')
+            count = send_batch(sid, batch, count)
+        sleep_until(end + 1, sid)
+        while True:
+            data = session_status(sid)
+            closed = next((w for w in data['closed_windows']
+                           if w['window_start_epoch'] == start and not w.get('partial_window')), None)
+            if closed is not None:
+                break
+            if time.time() >= end + 12:
+                raise RuntimeError(f'{name}: finestra non chiusa entro il tempo previsto.')
+            time.sleep(.2)
+        if closed['event_count'] != len(rows):
+            raise RuntimeError(f'{name}: conteggio finestra differente da quello atteso.')
+        alerts = [a for a in data['alerts'] if datetime.fromisoformat(a['window_start']).timestamp() == start]
+        verify(name, alerts)
+        print(f'PASS real-time — {name}', flush=True)
+        show(alerts)
+    print(f'PASS demo: {count} record accettati, tutti gli alert attesi verificati.', flush=True)
+    # La sessione appartiene alla dashboard. L'API di stop non accetta un ID:
+    # lascia all'utente la chiusura per non fermare per errore una nuova sessione.
 
 
 def main():
@@ -168,13 +242,19 @@ def main():
     p.add_argument('--check-only',action='store_true',help='Verifica gli alert via API batch, senza avviare il real-time.')
     p.add_argument('--repeat',type=int,choices=range(1,6),default=1)
     args=p.parse_args()
+    sid = None
     try:
         file, rows = load(args.scenario)
+        if not args.check_only:
+            sid = wait_for_start()
         print('Preflight: analisi batch senza salvataggio.',flush=True)
         batch_check(args.scenario,file)
         if not args.check_only:
             loaded = split_windows(args.scenario,file,rows)
-            replay(list(loaded),loaded,args.repeat)
+            replay(sid, list(loaded), loaded, args.repeat)
+        return 0
+    except SessionStopped as exc:
+        print(exc)
         return 0
     except KeyboardInterrupt:
         print('\nDemo interrotta.')
@@ -184,6 +264,9 @@ def main():
         if isinstance(exc,HTTPError):
             print(exc.read().decode('utf-8',errors='replace'))
         return 1
+    finally:
+        if sid:
+            print('Se la sessione è ancora attiva, premi Arresta monitoraggio nella dashboard.', flush=True)
 
 if __name__=='__main__':
     raise SystemExit(main())
